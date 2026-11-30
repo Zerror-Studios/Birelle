@@ -11,16 +11,16 @@ const columns = [
   {
     title: "Company",
     links: [
-      { label: "Who We Are", href: "/pages/about" },
+      { label: "Who We Are", href: "/about" },
       { label: "Lookbook", href: "/lookbook" },
     ],
   },
   {
     title: "Support",
     links: [
-      { label: "FAQ", href: "/pages/faq" },
+      { label: "FAQ", href: "/faq" },
       { label: "Your account", href: "/account" },
-      { label: "Contact", href: "/pages/contact" },
+      { label: "Contact", href: "/contact" },
     ],
   },
   {

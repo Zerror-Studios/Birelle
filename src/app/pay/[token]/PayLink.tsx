@@ -38,7 +38,7 @@ const PayLink = ({ token, request }: { token: string; request: Request }) => {
 
   if (request.status !== "ACTIVE") {
     return (
-      <NoticePage eyebrow={request.storeName ?? "Payment"} title="Link closed" action={{ href: "/pages/contact", label: "Contact us" }}>
+      <NoticePage eyebrow={request.storeName ?? "Payment"} title="Link closed" action={{ href: "/contact", label: "Contact us" }}>
         <p>{CLOSED[request.status] ?? "This payment link can't be used."}</p>
       </NoticePage>
     );

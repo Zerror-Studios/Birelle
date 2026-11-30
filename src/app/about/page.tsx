@@ -6,7 +6,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 const AboutPage = () => {
   return (
     <>
-      <JsonLd data={breadcrumbSchema([{ name: "About", path: "/pages/about" }])} />
+      <JsonLd data={breadcrumbSchema([{ name: "About", path: "/about" }])} />
       <AboutHero />
       <AboutFounder />
       <AboutVision />
@@ -18,5 +18,5 @@ const AboutPage = () => {
 export default AboutPage;
 
 export async function generateMetadata() {
-  return createPageMetadata("/pages/about");
+  return createPageMetadata("/about");
 }

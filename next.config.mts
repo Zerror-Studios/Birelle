@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
       { source: "/wishlist", destination: "/account/wishlist", permanent: true },
       { source: "/cookie-policy", destination: "/policies/privacy-policy#cookies", permanent: true },
       // No category pages: every collection (the dashboard and backend link them) shows all products
+      // Content pages sit at the root (owner 2026-12-01), never under /pages/
+      { source: "/pages/:page(about|contact|faq)", destination: "/:page", permanent: true },
       { source: "/collections", destination: "/collections/all", permanent: true },
       // Any one segment except "all" (path-to-regexp takes no lookahead, so the pattern spells it out)
       {

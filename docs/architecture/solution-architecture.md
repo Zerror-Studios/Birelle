@@ -41,7 +41,7 @@ flowchart LR
     look[/lookbook, /lookbook/all, /lookbook/slug/]
   end
   subgraph content[Content]
-    pages[/pages/about, /pages/contact, /pages/faq/]
+    pages[/about, /contact, /faq/]
     policies[/policies/privacy-policy, refund-policy,<br/>shipping-policy, terms-of-service/]
   end
   subgraph shopper[Shopper]

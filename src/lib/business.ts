@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 
-// The registered business behind the store, as the policies and /pages/contact quote it. A detail that isn't
+// The registered business behind the store, as the policies and /contact quote it. A detail that isn't
 // filled in yet in src/config/site.ts reads as "[label]", which <RichText> highlights, so a gap shows
 // on the page instead of a sentence quietly missing a word.
 

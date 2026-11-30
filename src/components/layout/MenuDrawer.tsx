@@ -12,15 +12,15 @@ const menu = [
   { label: "Home", href: "/" },
   { label: "Shop All", href: "/collections/all" },
   { label: "Lookbook", href: "/lookbook" },
-  { label: "About", href: "/pages/about" },
-  { label: "Contact", href: "/pages/contact" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 // Account links ask signed-out visitors to sign in first
 const secondary = [
   { label: "Wishlist", href: "/account/wishlist", auth: true },
   { label: "My Account", href: "/account", auth: true },
-  { label: "Help & FAQ", href: "/pages/faq", auth: false },
+  { label: "Help & FAQ", href: "/faq", auth: false },
 ];
 
 type Props = { isOpen: boolean; onClose: () => void };

@@ -31,7 +31,7 @@ export const siteConfig = {
     "Collection 2026",
     "luxury menswear",
   ],
-  // Support details: /pages/contact, the policy pages and the Organization structured data
+  // Support details: /contact, the policy pages and the Organization structured data
   contact: {
     phone: "", // international format, e.g. "+91 22 0000 0000"
     email: "",
@@ -112,7 +112,7 @@ export const siteRoutes: SiteRoute[] = [
     priority: 0.7,
   },
   {
-    path: "/pages/contact",
+    path: "/contact",
     label: "Contact",
     title: "Contact Us",
     description:
@@ -120,7 +120,7 @@ export const siteRoutes: SiteRoute[] = [
     priority: 0.5,
   },
   {
-    path: "/pages/faq",
+    path: "/faq",
     label: "FAQ",
     title: "FAQ — Orders, Delivery, Returns & Sizing",
     description:
@@ -156,7 +156,7 @@ export const siteRoutes: SiteRoute[] = [
     priority: 0.2,
   },
   {
-    path: "/pages/about",
+    path: "/about",
     label: "About",
     title: "About Birelle",
     description:

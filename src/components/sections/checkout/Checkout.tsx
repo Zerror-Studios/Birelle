@@ -32,7 +32,7 @@ const POLICIES = [
   { label: "Shipping Policy", href: "/policies/shipping-policy" },
   { label: "Privacy Policy", href: "/policies/privacy-policy" },
   { label: "Terms and Conditions", href: "/policies/terms-of-service" },
-  { label: "Contact", href: "/pages/contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const initialValues = {

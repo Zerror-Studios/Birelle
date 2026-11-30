@@ -8,7 +8,7 @@ const FaqPage = () => {
   return (
     <>
       <JsonLd
-        data={[breadcrumbSchema([{ name: "FAQ", path: "/pages/faq" }]), faqSchema(faqGroups.flatMap((g) => g.items))]}
+        data={[breadcrumbSchema([{ name: "FAQ", path: "/faq" }]), faqSchema(faqGroups.flatMap((g) => g.items))]}
       />
       <section className="faq bg-white pb-section pt-[calc(var(--spacing-header)+2.5rem)] md:pt-[calc(var(--spacing-header)+4.5rem)]">
         <div className="container">
@@ -31,5 +31,5 @@ const FaqPage = () => {
 export default FaqPage;
 
 export async function generateMetadata() {
-  return createPageMetadata("/pages/faq");
+  return createPageMetadata("/faq");
 }

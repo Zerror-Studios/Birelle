@@ -104,7 +104,7 @@ Rules for Claude and developers: [`CLAUDE.md`](CLAUDE.md); every doc: [`docs/REA
 
 The store runs on `@zcom/storefront-kit` **v2.2.0** (installed from its GitHub tag; `scripts/install-kit.sh` on the build server; the tag's commit is allowed in `allowScripts`). Upgrading: bump the tag in `package.json`, update the `allowScripts` key to the tag's full commit hash, run `npm install "@zcom/storefront-kit@github:Zerror-Studios/zcom-storefront-kit#vX.Y.Z"`, then follow the kit's `CHANGELOG.md` "Upgrading a store" notes.
 
-**URLs are Shopify's exact paths** (owner, 2026-12-01): `/products/<slug>`, `/collections/all`, `/pages/about|contact|faq`, `/policies/privacy-policy|refund-policy|shipping-policy|terms-of-service`, `/account/*`, `/account/login?email=…` (opens the sign-in drawer), `/cart` (no page: redirects to `/?cart=open`, which opens the cart drawer). `/collections` and `/collections/<slug>` 308 to `/collections/all`; `/collections/<c>/products/<p>` 308 to `/products/<p>`. Details: `CLAUDE.md` §4.
+**URLs are Shopify's exact paths** (owner, 2026-12-01): `/products/<slug>`, `/collections/all`, `/about|contact|faq`, `/policies/privacy-policy|refund-policy|shipping-policy|terms-of-service`, `/account/*`, `/account/login?email=…` (opens the sign-in drawer), `/cart` (no page: redirects to `/?cart=open`, which opens the cart drawer). `/collections` and `/collections/<slug>` 308 to `/collections/all`; `/collections/<c>/products/<p>` 308 to `/products/<p>`. Details: `CLAUDE.md` §4.
 
 Pages the backend links to (fixed paths, noindex, disallowed in `robots.ts`; each reads its token once and strips it from the address bar):
 

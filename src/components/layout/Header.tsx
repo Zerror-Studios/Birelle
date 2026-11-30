@@ -24,7 +24,7 @@ const iconClass = "center size-8 transition-opacity hover:opacity-60";
 // Every other page gets a solid white header; the hairline border shows whenever it is solid.
 const transparentRoutes: Record<string, "light" | "dark"> = {
   "/": "light", // white over the hero video
-  "/pages/about": "dark", // ink over the white about hero
+  "/about": "dark", // ink over the white about hero
 };
 
 const Header = () => {

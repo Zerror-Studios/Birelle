@@ -45,7 +45,7 @@ const details = [
   },
   {
     title: "Customer Service",
-    body: `Questions about sizing, an order or styling? [Contact us](/pages/contact)${contact.hours ? ` (${contact.hours})` : ""} and we'll get back to you.`,
+    body: `Questions about sizing, an order or styling? [Contact us](/contact)${contact.hours ? ` (${contact.hours})` : ""} and we'll get back to you.`,
   },
 ];
 

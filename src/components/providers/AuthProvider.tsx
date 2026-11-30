@@ -171,7 +171,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // The store can't delete accounts from the website yet — the team handles it on request
   const deleteAccount = useCallback(() => {
     toast.info("To delete your account, please contact us and we'll take care of it.");
-    router.push("/pages/contact");
+    router.push("/contact");
   }, [router, toast]);
 
   const isSigningOut = useCallback(() => signingOut.current, []);

@@ -1,7 +1,7 @@
 import { siteConfig } from "@/config/site";
 import { rupees } from "@/lib/business";
 
-// Answers for /pages/faq, in line with the policies (src/data/legal.ts). Text takes [links](/path).
+// Answers for /faq, in line with the policies (src/data/legal.ts). Text takes [links](/path).
 
 export type FaqItem = { q: string; a: string };
 export type FaqGroup = { id: string; title: string; items: FaqItem[] };
@@ -98,7 +98,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Can someone help me choose?",
-        a: "Of course. [Contact us](/pages/contact) and we'll gladly help with sizing and styling.",
+        a: "Of course. [Contact us](/contact) and we'll gladly help with sizing and styling.",
       },
     ],
   },
