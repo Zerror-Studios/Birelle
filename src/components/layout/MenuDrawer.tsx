@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiCloseLine } from "@remixicon/react";
 import { useAuth } from "@/components/providers/AuthProvider";
 

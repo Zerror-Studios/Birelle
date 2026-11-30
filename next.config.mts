@@ -16,9 +16,12 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "media.zerrorstudios.com" }],
   },
-  // The wishlist moved into the account dashboard (which asks for sign-in)
+  // The wishlist moved into the account dashboard (which asks for sign-in); the cookie wording into the Privacy Policy
   async redirects() {
-    return [{ source: "/wishlist", destination: "/account/wishlist", permanent: true }];
+    return [
+      { source: "/wishlist", destination: "/account/wishlist", permanent: true },
+      { source: "/cookie-policy", destination: "/privacy-policy#cookies", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

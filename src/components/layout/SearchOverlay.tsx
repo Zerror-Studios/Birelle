@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiAddLine, RiArrowLeftLine, RiArrowRightLine, RiCloseLine, RiHistoryLine, RiSearchLine } from "@remixicon/react";
 import { formatPrice } from "@/data/products";
 import { useCatalog } from "@/components/providers/CatalogProvider";
@@ -14,7 +14,7 @@ const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const tags = ["Tees", "Painted", "Trouser", "Shorts", "Black", "Script"];
 
 const help = [
-  { label: "Delivery & returns", href: "/faq#delivery" },
+  { label: "Shipping & delivery", href: "/shipping-policy" },
   { label: "FAQ", href: "/faq" },
   { label: "Contact us", href: "/contact" },
 ];

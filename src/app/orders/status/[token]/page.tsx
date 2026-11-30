@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { formatMoney, getShipmentStatusLabel } from "@zcom/storefront-kit/core";
 import { getOrderStatus } from "@zcom/storefront-kit/server";
 import NoticePage from "@/components/sections/notice/NoticePage";
@@ -41,7 +41,7 @@ export default async function Page({ params }: Params) {
       )}
       {trackingUrl && (
         <p className="mt-2">
-          <Link href={trackingUrl} target="_blank" rel="noopener noreferrer" className="text-forest underline underline-offset-4">
+          <Link href={trackingUrl} target="_blank" rel="noopener noreferrer" className="text-deep underline underline-offset-4">
             Track your parcel
           </Link>
         </p>
@@ -86,7 +86,7 @@ export default async function Page({ params }: Params) {
       {order.store?.email && (
         <p className="mt-6">
           Questions? Write to{" "}
-          <Link href={`mailto:${order.store.email}`} target="_top" className="text-forest underline underline-offset-4">
+          <Link href={`mailto:${order.store.email}`} target="_top" className="text-deep underline underline-offset-4">
             {order.store.email}
           </Link>
           .

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useSearchParams } from "next/navigation";
-import { useTransitionRouter } from "next-view-transitions";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCheckoutStart } from "@zcom/storefront-kit/client";
 import { getErrorMessage } from "@zcom/storefront-kit/core";
 import NoticePage from "@/components/sections/notice/NoticePage";
@@ -10,7 +9,7 @@ import NoticePage from "@/components/sections/notice/NoticePage";
 // /checkout/start?products=<variantId>:<qty>,… (Meta's checkout link): adds the products to the bag,
 // then opens checkout. Sold-out or archived ones are skipped.
 const CheckoutStart = () => {
-  const router = useTransitionRouter();
+  const router = useRouter();
   const state = useCheckoutStart(useSearchParams().get("products"));
 
   useEffect(() => {

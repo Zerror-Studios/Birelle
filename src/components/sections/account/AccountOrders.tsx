@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiArrowDownSLine } from "@remixicon/react";
 import { useOrders } from "@/hooks/useOrders";
 import { formatPrice } from "@/data/products";
@@ -39,7 +39,7 @@ const OrderCard = ({ order, index }: { order: Order; index: number }) => {
                 key={`${l.productId}-${l.size}-${l.colour}`}
                 className="aspect-3/4 w-10 overflow-hidden border-2 border-white bg-neutral-100"
               >
-                <ImageSkeleton className="size-full"><img src={l.image} alt="" loading="lazy" className="cover" /></ImageSkeleton>
+                <ImageSkeleton className="size-full"><img src={l.image} alt={l.title} loading="lazy" className="cover" /></ImageSkeleton>
               </li>
             ))}
           </ul>

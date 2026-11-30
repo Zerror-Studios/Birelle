@@ -9,3 +9,5 @@ export { default as AboutSkeleton } from "./AboutSkeleton";
 export { default as LookbookSkeleton } from "./LookbookSkeleton";
 export { default as LookbookIndexSkeleton } from "./LookbookIndexSkeleton";
 export { default as NoticeSkeleton } from "./NoticeSkeleton";
+export { default as HomeSkeleton } from "./HomeSkeleton";
+export { default as AccountSkeleton } from "./AccountSkeleton";

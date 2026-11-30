@@ -44,9 +44,9 @@ const RadioGroup = ({ legend, options, value, onChange, name, className = "" }: 
               />
               <span
                 aria-hidden="true"
-                className="center size-4 shrink-0 rounded-full border border-ink/40 transition-colors duration-200 peer-checked:border-forest peer-focus-visible:outline peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink peer-checked:[&>span]:scale-100"
+                className="center size-4 shrink-0 rounded-full border border-ink/40 transition-colors duration-200 peer-checked:border-deep peer-focus-visible:outline peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink peer-checked:[&>span]:scale-100"
               >
-                <span className="size-2 scale-0 rounded-full bg-forest transition-transform duration-200" />
+                <span className="size-2 scale-0 rounded-full bg-deep transition-transform duration-200" />
               </span>
               {option.label}
             </label>

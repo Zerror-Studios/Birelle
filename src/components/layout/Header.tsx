@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   RiHandbagLine,
@@ -93,7 +93,7 @@ const Header = () => {
         >
           <img
             src="/logo.svg"
-            alt=""
+            alt={siteConfig.name}
             width={1307}
             height={127}
             className={`block h-auto w-24 transition-[filter] duration-150 md:w-32 ${

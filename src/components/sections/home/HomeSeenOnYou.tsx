@@ -1,4 +1,4 @@
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiAddLine } from "@remixicon/react";
 import { ImageSkeleton } from "@/components/ui/skeleton";
 
@@ -18,32 +18,29 @@ type Look = {
 const looks: Look[] = [
   {
     image: "/images/homepage/seen_on_you/img1.jpeg",
-    alt: "Customer in a portrait-print tee and painted trouser on a city street",
-    hotspots: [
-      { x: 27.6, y: 44.7, title: "Portrait Tee", href: "/shop/portrait-tee" },
-      { x: 66.7, y: 88.7, title: "Painted Wide Trouser", href: "/shop/painted-wide-trouser" },
-    ],
+    alt: "Customer in the floral art vest in a glasshouse among palms",
+    hotspots: [{ x: 50, y: 62, title: "Floral Art Vest", href: "/shop/floral-art-vest" }],
   },
   {
     image: "/images/homepage/seen_on_you/img2.jpeg",
-    alt: "Customer seated on stone steps in a painted-sleeve tee",
-    hotspots: [
-      { x: 51.4, y: 26.2, title: "Painted Sleeve Tee", href: "/shop/painted-sleeve-tee" },
-      { x: 73.3, y: 88.7, title: "Painted Wide Trouser", href: "/shop/painted-wide-trouser" },
-    ],
+    alt: "Customer in the floral art vest standing in a meadow of tall grasses at sunset",
+    hotspots: [{ x: 57, y: 52, title: "Floral Art Vest", href: "/shop/floral-art-vest" }],
   },
   {
     image: "/images/homepage/seen_on_you/img3.jpeg",
-    alt: "Customer in a portrait-print tank leaning in a gallery doorway",
+    alt: "Customer in the floral art vest and art print joggers, a hand pressed to misted glass",
     hotspots: [
-      { x: 42.9, y: 41.8, title: "The Painter's Tank", href: "/shop/painters-tank" },
-      { x: 68.6, y: 88.7, title: "Splash Trouser", href: "/shop/splash-trouser" },
+      { x: 52, y: 55, title: "Floral Art Vest", href: "/shop/floral-art-vest" },
+      { x: 50, y: 92, title: "Art Print Joggers", href: "/shop/art-print-joggers" },
     ],
   },
   {
     image: "/images/homepage/seen_on_you/img4.jpeg",
-    alt: "Close portrait of a customer in a black printed tee",
-    hotspots: [{ x: 36.7, y: 72.3, title: "Signature Tee", href: "/shop/signature-tee" }],
+    alt: "Customer in the floral art vest and art print joggers seated on a potting bench",
+    hotspots: [
+      { x: 58, y: 38, title: "Floral Art Vest", href: "/shop/floral-art-vest" },
+      { x: 72, y: 72, title: "Art Print Joggers", href: "/shop/art-print-joggers" },
+    ],
   },
 ];
 

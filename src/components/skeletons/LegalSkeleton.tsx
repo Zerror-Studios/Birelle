@@ -1,6 +1,6 @@
 import { LoadingLabel, PageIntroSkeleton, Skeleton, SkeletonText } from "@/components/ui/skeleton";
 
-// Privacy, Terms, Cookies, Shipping — intro band, contents list on the left, numbered sections on the right
+// Privacy, Terms, Shipping, Refund —intro band, contents list on the left, numbered sections on the right
 const LegalSkeleton = () => (
   <section className="bg-white pb-section pt-[calc(var(--spacing-header)+2.5rem)] md:pt-[calc(var(--spacing-header)+4.5rem)]">
     <LoadingLabel>Loading page</LoadingLabel>

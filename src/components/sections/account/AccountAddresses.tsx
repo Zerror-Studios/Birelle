@@ -4,6 +4,7 @@ import { useState } from "react";
 import { RiAddLine } from "@remixicon/react";
 import { isValidPhoneNumber } from "libphonenumber-js";
 import { Checkbox, PhoneField, SelectField, TextField } from "@/components/ui/form";
+import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { useAddresses } from "@/hooks/useAddresses";
@@ -137,19 +138,8 @@ const AddressForm = ({
         )}
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <button
-            type="submit"
-            className="secondary-font h-12 bg-deep px-8 text-sm uppercase text-white transition-colors duration-300 hover:bg-ink"
-          >
-            Save address
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="secondary-font h-12 border border-ink/30 px-8 text-sm uppercase text-ink transition-colors duration-300 hover:border-ink"
-          >
-            Cancel
-          </button>
+          <Button type="submit">Save address</Button>
+          <Button onClick={onCancel}>Cancel</Button>
         </div>
       </form>
     </Panel>
@@ -170,7 +160,7 @@ const AddressCard = ({
   <li className={`flex flex-col border p-5 md:p-6 ${address.isDefault ? "border-ink/40" : "border-line"}`}>
     <div className="flex items-center justify-between gap-4">
       <p className="secondary-font text-xs uppercase tracking-wide text-ink">{address.label}</p>
-      {address.isDefault && <span className="text-xs text-forest">Default</span>}
+      {address.isDefault && <span className="text-xs text-deep">Default</span>}
     </div>
     <address className="mt-4 flex-1 text-sm not-italic leading-relaxed text-ink">
       {address.name}
@@ -246,14 +236,10 @@ const AccountAddresses = () => {
           title="No saved addresses"
           text="Add an address and it will be ready for you at checkout."
           action={
-            <button
-              type="button"
-              onClick={startNew}
-              className="secondary-font flex h-11 items-center gap-2 bg-deep px-6 text-sm uppercase text-white transition-colors duration-300 hover:bg-ink"
-            >
+            <Button onClick={startNew} className="gap-2">
               <RiAddLine size={16} />
               Add address
-            </button>
+            </Button>
           }
         />
       ) : (

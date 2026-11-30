@@ -196,7 +196,7 @@ const HomeHero = () => {
       {/* Wordmark — fixed above the header so it can dock into the logo slot; the header hides its own logo on this page */}
       <div ref={wordmarkRef} aria-hidden="true" className="home-hero__wordmark pointer-events-none fixed inset-x-0 top-0 z-51" style={{ opacity: 0, visibility: "hidden" }}>
         <div className="container pt-header">
-          <img src="/logo.svg" alt="" width={1307} height={127} className="block h-auto w-full" />
+          <img src="/logo.svg" alt="Birelle" width={1307} height={127} className="block h-auto w-full" />
         </div>
       </div>
     </section>

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiCloseLine } from "@remixicon/react";
 import { useCart } from "@/components/providers/CartProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { formatPrice, getSizes } from "@/data/products";
 import type { Product } from "@/types";
 import { ImageSkeleton } from "@/components/ui/skeleton";
+import Button from "@/components/ui/Button";
 import { AccountHeading, EmptyState, ease } from "./ui";
 
 // "Add to cart" opens into a size row; picking a size adds it and opens the bag
@@ -64,13 +65,9 @@ const WishlistCard = ({ product, index }: { product: Product; index: number }) =
             ))}
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setPicking(true)}
-            className={`secondary-font h-full w-full bg-deep text-xs uppercase tracking-wide text-white transition-colors duration-500 ${ease} hover:bg-ink`}
-          >
+          <Button size="sm" onClick={() => setPicking(true)} className="w-full">
             Add to cart
-          </button>
+          </Button>
         )}
       </div>
     </li>

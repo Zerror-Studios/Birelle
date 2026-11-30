@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import {
   useAdsTracking,
   useCheckout,
@@ -27,9 +27,10 @@ import { useOrders } from "@/hooks/useOrders";
 import { formatPhone } from "@/lib/countries";
 
 const POLICIES = [
-  { label: "Refund Policy", href: "/faq#returns" },
+  { label: "Refund & Cancellation", href: "/refund-policy" },
+  { label: "Shipping Policy", href: "/shipping-policy" },
   { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms Of Service", href: "/terms" },
+  { label: "Terms and Conditions", href: "/terms" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -289,7 +290,7 @@ const Checkout = () => {
     return (
       <section className="checkout-done flex min-h-screen flex-col items-center justify-center bg-white px-gutter py-section text-center">
         <div className="flex animate-panel-in flex-col items-center">
-          {orderNumber && <p className="text-xs uppercase tracking-wide text-forest">Order {orderNumber}</p>}
+          {orderNumber && <p className="text-xs uppercase tracking-wide text-deep">Order {orderNumber}</p>}
           <h1 className="primary-font mt-4 text-3xl font-normal uppercase text-ink">Thank you</h1>
           <p className="mt-4 max-w-[22rem] text-sm   text-muted">
             {paid
@@ -412,12 +413,7 @@ const Checkout = () => {
 
             {/* Actions */}
             <div className="mt-8 flex flex-col gap-3">
-              <button
-                type="submit"
-                disabled={checkout.isBusy}
-                aria-busy={checkout.isBusy}
-                className="secondary-font h-12 w-full bg-forest text-sm tracking-wide text-white transition-colors duration-500 hover:bg-ink disabled:cursor-wait disabled:opacity-70"
-              >
+              <Button type="submit" disabled={checkout.isBusy} aria-busy={checkout.isBusy} className="w-full">
                 {checkout.step === "reserving" || checkout.step === "placing"
                   ? "Reserving your pieces…"
                   : checkout.step === "paying" || checkout.step === "verifying"
@@ -425,14 +421,10 @@ const Checkout = () => {
                     : user || allowsGuest
                       ? "Checkout"
                       : "Sign in to checkout"}
-              </button>
-              <button
-                type="button"
-                onClick={reviewOrder}
-                className="secondary-font h-12 w-full border border-ink/40 text-sm tracking-wide text-ink transition-colors duration-500 hover:border-ink"
-              >
+              </Button>
+              <Button onClick={reviewOrder} className="w-full">
                 Review order
-              </button>
+              </Button>
             </div>
           </form>
 

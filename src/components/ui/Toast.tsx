@@ -20,9 +20,9 @@ export type ToastData = {
 };
 
 
-// Brand tones: forest for success, danger for error, deep slate for info
+// Brand tones: deep slate for success and info, danger for error
 const tones: Record<ToastType, { Icon: RemixiconComponentType; text: string; bg: string; label: string }> = {
-  success: { Icon: RiCheckboxCircleLine, text: "text-forest", bg: "bg-forest", label: "Success" },
+  success: { Icon: RiCheckboxCircleLine, text: "text-deep", bg: "bg-deep", label: "Success" },
   error: { Icon: RiErrorWarningLine, text: "text-danger", bg: "bg-danger", label: "Error" },
   info: { Icon: RiInformationLine, text: "text-deep", bg: "bg-deep", label: "Info" },
 };

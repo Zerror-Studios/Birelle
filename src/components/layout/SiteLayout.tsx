@@ -17,10 +17,10 @@ import { CatalogProvider, type CatalogCategory } from "@/components/providers/Ca
 import { zcomConfig } from "@/zcom.config";
 import type { Look, Product } from "@/types";
 import { useEffect } from "react";
+import { COMING_SOON_PATH, checkTabAccess } from "@/lib/tab-access";
 
 import gsap from "gsap";
 import ScrollTrigger from "gsap/dist/ScrollTrigger";
-import { ViewTransitions } from "next-view-transitions";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -59,33 +59,56 @@ export default function SiteLayout({ children, products, categories, looks }: Si
     return () => clearTimeout(timeout);
   }, [pathname]);
 
-  return (
-    <ViewTransitions>
-      <LenisScroll>
-        <LoaderProvider>
-        <ToastProvider>
-        <ZcomProvider config={zcomConfig}>
-        {/* GA4, GTM, Meta Pixel and Google Ads from the store's settings, each once its consent is given */}
-        <ZcomTags />
-        <CatalogProvider products={products} categories={categories} looks={looks}>
-        <AuthProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <Header />
-            <main>{children}</main>
-            <Footer />
-            <CartDrawer />
-            <AccountDrawer />
-            <Loader />
-          </WishlistProvider>
-        </CartProvider>
-        </AuthProvider>
-        </CatalogProvider>
-        </ZcomProvider>
-        </ToastProvider>
-        </LoaderProvider>
-      </LenisScroll>
-    </ViewTransitions>
+  // Pre-launch gate, per tab: lock this tab once its hour is up, even if it's left open. Re-checked when the tab
+  // comes back into view, since a sleeping tab's timer can fire late.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () => {
+      clearTimeout(timer);
+      const left = checkTabAccess();
+      if (left > 0 && left !== Infinity) timer = setTimeout(check, left);
+    };
+    check();
+    const onVisible = () => document.visibilityState === "visible" && check();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", check);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", check);
+    };
+  }, [pathname]);
 
+  // The pre-launch password page stands alone: no header, footer, loader or drawers. (The path comes from
+  // lib/tab-access, not lib/site-access — that file holds the password and must stay out of client code.)
+  if (pathname === COMING_SOON_PATH) return <main>{children}</main>;
+
+  // Route changes swap pages straight away (no view transition): the new route's loading.tsx skeleton shows
+  // while its content loads
+  return (
+    <LenisScroll>
+      <LoaderProvider>
+      <ToastProvider>
+      <ZcomProvider config={zcomConfig}>
+      {/* GA4, GTM, Meta Pixel and Google Ads from the store's settings, each once its consent is given */}
+      <ZcomTags />
+      <CatalogProvider products={products} categories={categories} looks={looks}>
+      <AuthProvider>
+      <CartProvider>
+        <WishlistProvider>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+          <CartDrawer />
+          <AccountDrawer />
+          <Loader />
+        </WishlistProvider>
+      </CartProvider>
+      </AuthProvider>
+      </CatalogProvider>
+      </ZcomProvider>
+      </ToastProvider>
+      </LoaderProvider>
+    </LenisScroll>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { RiArrowDownSLine } from "@remixicon/react";
 import { getErrorMessage } from "@zcom/storefront-kit/core";
 import { TextField } from "@/components/ui/form";
+import Button from "@/components/ui/Button";
 import { useCart, type CartLine } from "@/components/providers/CartProvider";
 import { siteConfig } from "@/config/site";
 import { formatMoney as money } from "@/data/products";
@@ -75,7 +76,7 @@ const CheckoutSummary = ({ lines, subtotal, shipping = null, total = null, expan
                   <li key={line.key} className="flex items-start gap-4">
                     <div className="relative w-16 shrink-0">
                       <ImageSkeleton className="aspect-3/4 w-full">
-                        <img src={line.product.image} alt="" className="size-full object-contain" />
+                        <img src={line.product.image} alt={line.product.title} className="size-full object-contain" />
                       </ImageSkeleton>
                       <span
                         aria-label={`Quantity ${line.qty}`}
@@ -108,12 +109,9 @@ const CheckoutSummary = ({ lines, subtotal, shipping = null, total = null, expan
                   error={codeError}
                   className="flex-1"
                 />
-                <button
-                  type="submit"
-                  className="h-12 shrink-0 border border-ink/30 bg-white px-5 text-sm text-ink transition-colors duration-300 hover:border-ink"
-                >
+                <Button type="submit" className="shrink-0">
                   Apply
-                </button>
+                </Button>
               </form>
 
               {/* Totals */}

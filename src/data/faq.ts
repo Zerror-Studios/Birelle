@@ -1,13 +1,17 @@
 import { siteConfig } from "@/config/site";
-import { formatPrice } from "@/data/products";
+import { rupees } from "@/lib/business";
 
-// Answers for /faq. Timelines marked "confirm" are sensible defaults — check them against your operations.
+// Answers for /faq, in line with the policies (src/data/legal.ts). Text takes [links](/path).
 
 export type FaqItem = { q: string; a: string };
 export type FaqGroup = { id: string; title: string; items: FaqItem[] };
 
-const freeOver = formatPrice(siteConfig.shipping.freeOver);
-const returnDays = siteConfig.shipping.returnDays;
+const { freeOver, fee, dispatchDays, deliveryDays, returnDays } = siteConfig.shipping;
+
+const deliveryCost =
+  freeOver == null
+    ? "Shipping charges, if any, are shown at checkout before you pay."
+    : `Shipping is free on orders above ${rupees(freeOver)}. Below that, ${fee == null ? "the shipping charge is" : `it costs ${rupees(fee)}, `} shown at checkout before you pay.`;
 
 export const faqGroups: FaqGroup[] = [
   {
@@ -20,11 +24,11 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Which payment methods do you accept?",
-        a: "We accept major credit and debit cards and PayPal. UPI, net banking and wallets are also available at checkout. All payments are encrypted and processed securely.",
+        a: "Cards, UPI, net banking and wallets, as shown at checkout. Payments are processed securely by our payment gateway, and we never store your card or bank details.",
       },
       {
         q: "Can I change or cancel my order?",
-        a: "We start preparing orders quickly, so contact us as soon as possible. If your order hasn't been dispatched yet, we'll do our best to change or cancel it.",
+        a: "You can cancel an order before it is dispatched by emailing us with your order number, and prepaid orders cancelled this way are refunded in full. Once an order is dispatched, it can't be cancelled. See our [Returns, Refund and Cancellation Policy](/refund-policy).",
       },
       {
         q: "Do I need an account to shop?",
@@ -38,20 +42,19 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "How much does delivery cost?",
-        a: `Express shipping is complimentary on every order over ${freeOver}. For smaller orders, the delivery cost is shown at checkout before you pay.`,
+        a: `${deliveryCost} See our [Shipping and Delivery Policy](/shipping-policy).`,
       },
       {
-        // confirm
         q: "How long will my order take?",
-        a: "Orders are usually dispatched within 1–2 working days. You'll see an estimated delivery date at checkout, and we'll email you when your order is on its way.",
+        a: `Orders are dispatched within ${dispatchDays} working days, and delivery then usually takes ${deliveryDays} working days, depending on your location.`,
       },
       {
         q: "How can I track my order?",
-        a: "Sign in and go to My Orders to see the status of every order. Your dispatch email also includes a tracking link.",
+        a: "Once your order is dispatched, you'll receive a tracking link by email, SMS or WhatsApp. If you have an account, you can also follow every order from My Orders.",
       },
       {
-        q: "Do you ship internationally?",
-        a: "Yes, we deliver to a growing list of countries, shown at checkout. International orders may be subject to import duties and taxes charged by your local authorities.",
+        q: "Do you ship outside India?",
+        a: "Not at the moment. We deliver across India to serviceable pincodes, which you can check at checkout.",
       },
     ],
   },
@@ -61,20 +64,23 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "What is your returns policy?",
-        a: `You can return unworn, unwashed pieces in their original condition with tags attached within ${returnDays} days of delivery.`,
+        a: `You can request a size exchange or a return within ${returnDays} days of delivery. Pieces must be unused, unwashed, with all tags and original packaging. Sale or discounted items and gift cards can't be exchanged or returned. See our [Returns, Refund and Cancellation Policy](/refund-policy).`,
       },
       {
         q: "How do I start a return?",
-        a: "Contact Client Services with your order number and the pieces you'd like to return, and we'll guide you through the next steps.",
+        a: "Email us with your order number and the reason for the exchange or return, and we'll guide you through the next steps.",
       },
       {
-        // confirm
         q: "When will I receive my refund?",
-        a: "Once your return arrives and has been checked, we refund the original payment method — usually within 5–7 working days. Your bank may take a little longer to show it.",
+        a: "Refunds are processed within 7 working days of approval, to the original payment method. Your bank may take a few more days to show it.",
       },
       {
         q: "Can I exchange for a different size?",
-        a: "Yes. Let us know the size you need when you contact us, and we'll reserve it while your return is on its way, subject to availability.",
+        a: "Yes, depending on stock. If your size isn't available, we'll issue store credit.",
+      },
+      {
+        q: "What if my piece arrives damaged or wrong?",
+        a: "Email us within 48 hours of delivery with photos and an unboxing video. Once verified, we'll replace the item or refund it in full, including shipping.",
       },
     ],
   },
@@ -92,7 +98,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Can someone help me choose?",
-        a: "Of course. Our Client Advisors are happy to help with sizing and styling — contact us by phone, email or WhatsApp.",
+        a: "Of course. [Contact us](/contact) and we'll gladly help with sizing and styling.",
       },
     ],
   },

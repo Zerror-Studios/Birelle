@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useReviewLink } from "@zcom/storefront-kit/client";
 import { getErrorMessage, takeQueryParams } from "@zcom/storefront-kit/core";
 import { TextArea } from "@/components/ui/form";
+import Button from "@/components/ui/Button";
 import NoticePage from "@/components/sections/notice/NoticePage";
 import { useHydrated } from "@/hooks/useHydrated";
 import { ImageSkeleton } from "@/components/ui/skeleton";
@@ -97,7 +98,7 @@ const ReviewOrder = () => {
           <div key={item.productId} className="flex gap-4">
             {item.imageUrl && (
               <ImageSkeleton className="aspect-3/4 w-16 shrink-0">
-                <img src={item.imageUrl} alt="" className="size-full object-contain" />
+                <img src={item.imageUrl} alt={item.name ?? ""} className="size-full object-contain" />
               </ImageSkeleton>
             )}
             <div className="flex flex-1 flex-col gap-3">
@@ -112,13 +113,9 @@ const ReviewOrder = () => {
           </div>
         ))}
         {submitError && <p className="text-xs text-danger">{submitError}</p>}
-        <button
-          type="submit"
-          disabled={state === "sending"}
-          className="secondary-font h-12 w-full bg-forest text-sm tracking-wide text-white transition-colors duration-500 hover:bg-ink disabled:opacity-70"
-        >
+        <Button type="submit" disabled={state === "sending"} className="w-full">
           {state === "sending" ? "Sending…" : "Send reviews"}
-        </button>
+        </Button>
       </form>
     </NoticePage>
   );

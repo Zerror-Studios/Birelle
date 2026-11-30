@@ -17,6 +17,9 @@ export async function generateStaticParams() {
   return [];
 }
 
+// "You may also like": 6 columns × 2 rows, each piece once
+const RELATED_COUNT = 12;
+
 const ProductPage = async ({ params }: Params) => {
   const { slug } = await params;
   const [product, { products }] = await Promise.all([getCatalogProduct(decodeURIComponent(slug)), getCatalog()]);
@@ -37,7 +40,7 @@ const ProductPage = async ({ params }: Params) => {
       />
       <ProductMain product={product} />
       {pair && <ProductCompleteLook product={product} pair={pair} />}
-      <ProductRelated products={relatedTo(product, products)} />
+      <ProductRelated products={relatedTo(product, products, RELATED_COUNT)} />
     </>
   );
 };
@@ -53,7 +56,7 @@ export async function generateMetadata({ params }: Params) {
   const anyAvailable = product.zcom?.variants.some((v) => v.purchasable) ?? true;
   return createMetadata({
     title: category ? `${product.title} — ${category[0].toUpperCase()}${category.slice(1)}` : product.title,
-    description: `${product.description} ${formatPrice(product.price)}. Free express shipping over ${formatPrice(siteConfig.shipping.freeOver)}.`.trim(),
+    description: `${product.description} ${formatPrice(product.price)}. Delivered across India, with ${siteConfig.shipping.returnDays}-day exchanges and returns.`.trim(),
     path: product.href,
     image: product.image,
     imageAlt: product.title,

@@ -6,12 +6,10 @@ import { Checkbox, PasswordField, PhoneField, TextField } from "@/components/ui/
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import type { User } from "@/types";
+import Button from "@/components/ui/Button";
 import { AccountHeading, Panel } from "./ui";
 
 const MIN_PASSWORD = 8;
-
-const primaryButton =
-  "secondary-font h-12 bg-deep px-8 text-sm uppercase text-white transition-colors duration-300 hover:bg-ink disabled:pointer-events-none disabled:opacity-40";
 
 // --- Personal details ---------------------------------------------------------
 
@@ -76,9 +74,9 @@ const DetailsForm = ({ user }: { user: User }) => {
             error={errors.phone}
           />
         </div>
-        <button type="submit" disabled={!dirty} className={`mt-8 ${primaryButton}`}>
+        <Button type="submit" disabled={!dirty} className="mt-8">
           Save changes
-        </button>
+        </Button>
       </form>
     </Panel>
   );
@@ -143,9 +141,9 @@ const PasswordForm = () => {
           />
         </div>
         <p className="mt-3 text-xs text-muted">At least {MIN_PASSWORD} characters.</p>
-        <button type="submit" className={`mt-8 ${primaryButton}`}>
+        <Button type="submit" className="mt-8">
           Update password
-        </button>
+        </Button>
       </form>
     </Panel>
   );
@@ -202,17 +200,11 @@ const DeleteAccount = () => {
           <button
             type="button"
             onClick={deleteAccount}
-            className="secondary-font h-11 bg-danger px-6 text-sm uppercase text-white transition-opacity duration-300 hover:opacity-85"
+            className="secondary-font h-12 bg-danger px-8 text-sm uppercase leading-none text-white transition-colors duration-500 hover:bg-ink"
           >
             Yes, delete my account
           </button>
-          <button
-            type="button"
-            onClick={() => setConfirming(false)}
-            className="secondary-font h-11 border border-ink/30 px-6 text-sm uppercase text-ink transition-colors duration-300 hover:border-ink"
-          >
-            Keep my account
-          </button>
+          <Button onClick={() => setConfirming(false)}>Keep my account</Button>
         </div>
       ) : (
         <button

@@ -17,8 +17,11 @@ const Loader = () => {
   // The store's newest pieces cycle in the frame
   const products = useCatalog().products.slice(0, 8);
   const { setLoaded, setEntry } = useLoader();
+  const pathname = usePathname();
   // Only the home page has the film, so only it asks how to enter; other pages let themselves in
-  const [asksSound] = useState(usePathname() === "/");
+  const [asksSound] = useState(pathname === "/");
+  // Product pages open straight onto the piece (shared links, payment-gateway review): no loader at all
+  const [skips] = useState(pathname.startsWith("/shop/"));
   const [isDone, setIsDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const cycleRef = useRef<gsap.core.Timeline | null>(null);
@@ -46,6 +49,10 @@ const Loader = () => {
 
   useGSAP(
     () => {
+      if (skips) {
+        setLoaded();
+        return;
+      }
       window.lenis?.stop();
       window.scrollTo(0, 0);
 
@@ -63,7 +70,7 @@ const Loader = () => {
     { scope: rootRef },
   );
 
-  if (isDone) return null;
+  if (isDone || skips) return null;
 
   return (
     <div ref={rootRef} aria-hidden={!asksSound || undefined} className="loader fixed inset-0 z-200 bg-white text-ink">
@@ -73,7 +80,7 @@ const Loader = () => {
           <img
             key={p.id}
             src={p.image}
-            alt=""
+            alt={p.title}
             className="loader__image invisible absolute inset-0 size-full object-contain opacity-0"
           />
         ))}

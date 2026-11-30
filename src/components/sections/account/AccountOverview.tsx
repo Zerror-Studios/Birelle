@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useAddresses } from "@/hooks/useAddresses";

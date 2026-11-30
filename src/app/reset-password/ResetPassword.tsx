@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useResetPasswordPage } from "@zcom/storefront-kit/client";
 import { getErrorMessage } from "@zcom/storefront-kit/core";
 import { PasswordField } from "@/components/ui/form";
+import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/providers/AuthProvider";
 import NoticePage from "@/components/sections/notice/NoticePage";
 
@@ -18,13 +19,9 @@ const ResetPassword = () => {
     return (
       <NoticePage eyebrow="Account" title="Password changed">
         <p>You can now sign in with your new password.</p>
-        <button
-          type="button"
-          onClick={() => openLogin({ next: "/account" })}
-          className="secondary-font mt-10 h-12 w-full bg-forest text-sm tracking-wide text-white transition-colors duration-500 hover:bg-ink"
-        >
+        <Button onClick={() => openLogin({ next: "/account" })} className="mt-10 w-full">
           Sign in
-        </button>
+        </Button>
       </NoticePage>
     );
   }
@@ -61,13 +58,9 @@ const ResetPassword = () => {
           }}
           error={fieldError || (state === "error" && error ? getErrorMessage({ graphQLErrors: [{ extensions: { reason: error } }] }) : undefined)}
         />
-        <button
-          type="submit"
-          disabled={state === "saving"}
-          className="secondary-font h-12 w-full bg-forest text-sm tracking-wide text-white transition-colors duration-500 hover:bg-ink disabled:opacity-70"
-        >
+        <Button type="submit" disabled={state === "saving"} className="w-full">
           {state === "saving" ? "Saving…" : "Save password"}
-        </button>
+        </Button>
       </form>
     </NoticePage>
   );

@@ -1,4 +1,4 @@
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { formatPrice } from "@/data/products";
 import type { Product } from "@/types";
 import { ImageSkeleton } from "@/components/ui/skeleton";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { useTransitionRouter } from "next-view-transitions";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { RiArrowDownLine } from "@remixicon/react";
@@ -42,7 +42,7 @@ const LookbookHero = () => {
   const { looks } = useCatalog();
   const RAIN_ORDER = looks.map((_, i) => i);
   const { isLoaded } = useLoader();
-  const router = useTransitionRouter();
+  const router = useRouter();
 
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);

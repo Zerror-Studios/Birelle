@@ -40,7 +40,7 @@ const Figure = ({
       <img
         key={i}
         src={`${IMG}/${person.key}/img${i + 1}.png`}
-        alt={i === 0 ? person.alt : ""}
+        alt={i === 0 ? person.alt : `${person.alt}, view ${i + 1}`}
         aria-hidden={i === 0 ? undefined : true}
         draggable={false}
         loading="lazy"

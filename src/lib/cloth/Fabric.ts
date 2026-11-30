@@ -10,8 +10,21 @@
  * exactly the "pile of clothes on the ground" look. Depth also lets the
  * fabric fold over itself without stretching the artwork.
  *
- * Constraints: structural (neighbours), shear (diagonals) and very soft bend
- * links (two apart) so garments flop and crumple.
+ * Constraints: structural (neighbours), shear (diagonals), bend links (two apart)
+ * and soft drape links (three apart). The bend pair is what makes it read as
+ * fabric rather than paper: it rounds folds into broad, soft waves instead of
+ * sharp grid-sized creases.
+ *
+ * Air: every node feels the relative wind (gusts minus its own motion). Its
+ * face takes the full pressure, its surface only a light drag — the same model
+ * that makes a flag flutter. So a falling piece floats down rather than
+ * dropping like a board, ripples run up it, its edges lift and flap, and the
+ * gusts drifting across the stage sway it, turn it and billow it unevenly.
+ * Carried, it streams out behind the hand.
+ *
+ * Each node also gets a shade from its normal (a soft key light from the top
+ * left), so folds show as gentle shadows and highlights — a piece lying flat or
+ * facing the viewer keeps the artwork's own colours.
  */
 import type { Bag, Bounds, Grab, GarmentAsset, Grip } from "./types";
 
@@ -19,10 +32,37 @@ export const OBLIQUE = 0.55;
 const GRAVITY = 0.28; // px per frame² (fixed 60 Hz step)
 const MAX_SPEED = 16; // px per frame — safety net only
 const AIR_DRAG = 0.988;
+const AIR_NORMAL = 0.12; // share of the relative wind across the face taken up per frame (pressure) at full speed…
+const AIR_NORMAL_FULL = 4; // …reached at this relative wind (px per frame). Pressure grows with speed, as real drag
+// does: big motions are braked hard, small ripples hardly at all, so edges keep flapping instead of creeping
+const AIR_TANGENT = 0.025; // drag along the face (skin friction): a piece facing you falls at ~8 px a frame
+// Gusts (px per frame) drifting across the stage, about one and a half garment widths from crest to crest
+const GUST_X = 1.4; // side to side: sway
+const GUST_Y = 1.2; // up and down: one side hangs back, so the piece rocks as it falls
+const GUST_Z = 2; // toward and away from the viewer: billows and turns it
+const GUST_FLUTTER = 3; // fine, quick turbulence toward and away from the viewer: sleeves, hem and corners flap
+const GUST_SPAN = 1.5;
 const REST_DRAG = 0.9; // extra damping once a piece lies on the floor
-const K_STRUCT = 1;
-const K_SHEAR = 0.6;
-const K_BEND = 0.14;
+/** Constraint passes per step (Playground runs them) */
+export const SOLVER_PASSES = 10;
+// Stiffness is set per frame and shared out over the passes, so the cloth feels the same whatever the pass
+// count (a per-pass value compounds: 0.3 over 12 passes is a rigid board)
+const perPass = (k: number) => 1 - Math.pow(1 - k, 1 / SOLVER_PASSES);
+const K_STRUCT = 1; // the weave doesn't stretch
+const K_SHEAR = perPass(0.75); // gives a little, so folds can run on the bias, not only along the grid
+const K_BEND = perPass(0.35); // soft: the piece flows in the air, yet a crease rounds over two cells
+const K_DRAPE = perPass(0.1); // three apart: irons out grid-sized crumples, leaves big folds alone
+// Shading: key light from the top left, in front (y is down, z toward the viewer)
+const LIGHT = normalize3(-0.25, -0.7, 0.7);
+const VIEW = normalize3(0, -OBLIQUE, 1);
+const SHADE_AMBIENT = 0.55; // a face turned fully away from the light
+const SHADE_DIFFUSE = 0.65; // so a face square to the viewer (or lying flat) shades to ~1, the artwork as photographed
+const SHADE_MAX = 1.08; // folds turned into the light catch a soft highlight
+
+function normalize3(x: number, y: number, z: number): [number, number, number] {
+  const l = Math.hypot(x, y, z);
+  return [x / l, y / l, z / l];
+}
 const STATIC_FRICTION = 0.35; // px — slower slides than this stop dead on the floor
 const KINETIC_FRICTION = 0.55;
 const BAG_PUSH = 4; // px per solver pass — a piece overlapping the bag slides off it instead of jumping
@@ -74,6 +114,10 @@ export default class Fabric {
   readonly v: Float32Array;
   readonly solid: Uint8Array;
   readonly contact: Uint8Array;
+  /** per-node unit normal, refreshed every step (air drag) and before drawing (shading) */
+  readonly nx: Float32Array;
+  readonly ny: Float32Array;
+  readonly nz: Float32Array;
 
   readonly la: Int32Array;
   readonly lb: Int32Array;
@@ -103,12 +147,19 @@ export default class Fabric {
     this.v = new Float32Array(n);
     this.solid = new Uint8Array(n);
     this.contact = new Uint8Array(n);
+    this.nx = new Float32Array(n);
+    this.ny = new Float32Array(n);
+    this.nz = new Float32Array(n);
 
     const center = centerX ?? width * 0.65 + Math.random() * (viewW - width * 1.3);
     const top = initial ? viewH * 0.68 : -this.h - 25;
     const angle = (Math.random() - 0.5) * 0.7;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
+    // Tossed in: a gentle tumble about both horizontal axes (radians a frame), so every piece is already
+    // turning and catching the air as it appears, rather than dropping flat like a card
+    const pitch = initial ? 0 : (Math.random() - 0.5) * 0.01;
+    const yaw = initial ? 0 : (Math.random() - 0.5) * 0.01;
     const { alpha, maskW, maskH } = asset;
 
     for (let r = 0; r < R; r++) {
@@ -127,7 +178,7 @@ export default class Fabric {
         this.z[i] = z;
         this.px[i] = x - (Math.random() - 0.5) * 0.2;
         this.py[i] = y;
-        this.pz[i] = z;
+        this.pz[i] = z - pitch * dy - yaw * dx;
         this.u[i] = u;
         this.v[i] = v;
         const mx = Math.min(maskW - 1, Math.round(u * (maskW - 1)));
@@ -160,6 +211,8 @@ export default class Fabric {
         }
         if (c < this.cols - 1) link(a, at(c + 2, r), K_BEND);
         if (r < this.rows - 1) link(a, at(c, r + 2), K_BEND);
+        if (c < this.cols - 2) link(a, at(c + 3, r), K_DRAPE);
+        if (r < this.rows - 2) link(a, at(c, r + 3), K_DRAPE);
       }
     }
     this.la = Int32Array.from(la);
@@ -211,18 +264,84 @@ export default class Fabric {
     this.landedFrames = 0;
   }
 
+  /** Smooth per-node normals from the grid (central differences), turned to face the viewer. */
+  computeNormals() {
+    const { x, y, z, nx, ny, nz, cols, rows } = this;
+    const C = cols + 1;
+    for (let r = 0; r <= rows; r++) {
+      const up = (r > 0 ? r - 1 : r) * C;
+      const down = (r < rows ? r + 1 : r) * C;
+      for (let c = 0; c <= cols; c++) {
+        const i = r * C + c;
+        const left = r * C + (c > 0 ? c - 1 : c);
+        const right = r * C + (c < cols ? c + 1 : c);
+        const ux = x[right] - x[left];
+        const uy = y[right] - y[left];
+        const uz = z[right] - z[left];
+        const vx = x[down + c] - x[up + c];
+        const vy = y[down + c] - y[up + c];
+        const vz = z[down + c] - z[up + c];
+        let ax = uy * vz - uz * vy;
+        let ay = uz * vx - ux * vz;
+        let az = ux * vy - uy * vx;
+        const l = Math.sqrt(ax * ax + ay * ay + az * az) || 1;
+        // both sides of the garment are printed: shade whichever side the viewer sees
+        const s = ax * VIEW[0] + ay * VIEW[1] + az * VIEW[2] < 0 ? -1 / l : 1 / l;
+        ax *= s;
+        ay *= s;
+        az *= s;
+        nx[i] = ax;
+        ny[i] = ay;
+        nz[i] = az;
+      }
+    }
+  }
+
   /* ----------------------------------------------------------- dynamics */
 
-  integrate(time: number, reduced: boolean) {
+  /** `held`: this piece is in the hand (no gusts, so it hangs steady while carried). */
+  integrate(time: number, reduced: boolean, held = false) {
     if (this.sleeping) return;
-    const { x, y, z, px, py, pz, u, v, contact } = this;
-    const calmAir = reduced || this.landedFrames > 0;
+    const { x, y, z, px, py, pz, contact, nx, ny, nz } = this;
+    const landed = this.landedFrames > 0;
     // drag ramps up the longer a piece has been down, so it eases to rest instead of popping still
-    const drag = this.landedFrames ? AIR_DRAG - (AIR_DRAG - REST_DRAG) * Math.min(1, this.landedFrames / 90) : AIR_DRAG;
+    const drag = landed ? AIR_DRAG - (AIR_DRAG - REST_DRAG) * Math.min(1, this.landedFrames / 90) : AIR_DRAG;
+    // No air for a piece dropped into the bag (it falls straight in) or with reduced motion; gusts only
+    // while falling free, so a pile can settle and a carried piece doesn't flap in the hand
+    const aero = !reduced && !this.bagged;
+    const gusty = aero && !landed && !held;
+    if (aero) this.computeNormals();
+    const k = (Math.PI * 2) / (this.w * GUST_SPAN);
+    const ph = this.index * 2.4; // each piece meets its own gusts
     for (let i = 0; i < this.n; i++) {
       let vx = (x[i] - px[i]) * drag;
       let vy = (y[i] - py[i]) * drag;
       let vz = (z[i] - pz[i]) * drag;
+      if (aero && !contact[i]) {
+        // the wind here and now (a still day once landed or in hand)
+        let wx = 0;
+        let wy = 0;
+        let wz = 0;
+        if (gusty) {
+          const gx = x[i] * k;
+          const gy = y[i] * k;
+          wx = GUST_X * Math.sin(time * 1.3 + ph + gy * 0.6);
+          wy = GUST_Y * Math.sin(time * 1.9 + ph * 1.3 + gx * 0.9);
+          wz =
+            GUST_Z * (Math.sin(time * 2.3 + ph + gx + gy * 0.5) + 0.5 * Math.sin(time * 3.7 - ph + gx * 1.8 - gy * 1.3)) +
+            // two quick waves crossing: patchy, ever-changing turbulence a third of a garment across
+            GUST_FLUTTER * Math.sin(time * 8.1 + ph * 1.7 + gx * 2.7 + gy * 2.2) * Math.sin(time * 5.6 - ph + gx * 1.9 - gy * 3.1);
+        }
+        // relative wind: pressure across the face (growing with speed), a light drag along it
+        const rx = wx - vx;
+        const ry = wy - vy;
+        const rz = wz - vz;
+        const rn = rx * nx[i] + ry * ny[i] + rz * nz[i];
+        const pressure = AIR_NORMAL * Math.min(1, Math.abs(rn) / AIR_NORMAL_FULL);
+        vx += pressure * rn * nx[i] + AIR_TANGENT * (rx - rn * nx[i]);
+        vy += pressure * rn * ny[i] + AIR_TANGENT * (ry - rn * ny[i]);
+        vz += pressure * rn * nz[i] + AIR_TANGENT * (rz - rn * nz[i]);
+      }
       const speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
       if (speed > MAX_SPEED) {
         const s = MAX_SPEED / speed;
@@ -233,11 +352,9 @@ export default class Fabric {
       px[i] = x[i];
       py[i] = y[i];
       pz[i] = z[i];
-      // a light breeze while airborne makes each piece drift and flutter
-      const airborne = !calmAir && !contact[i];
-      x[i] += vx + (airborne ? Math.sin(time * 0.9 + this.index * 1.7 + v[i] * 2) * 0.016 : 0);
+      x[i] += vx;
       y[i] += vy + GRAVITY;
-      z[i] += vz + (airborne ? Math.sin(time * 1.6 + u[i] * 3 + v[i] * 1.5 + this.index) * 0.026 : 0);
+      z[i] += vz;
       contact[i] = 0;
     }
     this.version++;
@@ -521,13 +638,17 @@ export default class Fabric {
 
   /* ------------------------------------------------------------- drawing */
 
-  /** Writes (screenX, screenY, depth) per node for the GPU. */
-  writeVertices(out: Float32Array) {
+  /** Writes (screenX, screenY, depth) and a light level per node for the GPU. */
+  writeVertices(out: Float32Array, shade: Float32Array) {
     const s = 1 / (this.w * 4);
+    this.computeNormals();
+    const { nx, ny, nz } = this;
     for (let i = 0, k = 0; i < this.n; i++, k += 3) {
       out[k] = this.x[i];
       out[k + 1] = this.projectedY(i);
       out[k + 2] = -this.z[i] * s;
+      const lit = Math.max(0, nx[i] * LIGHT[0] + ny[i] * LIGHT[1] + nz[i] * LIGHT[2]);
+      shade[i] = Math.min(SHADE_MAX, SHADE_AMBIENT + SHADE_DIFFUSE * lit);
     }
   }
 }

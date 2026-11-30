@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useTransitionRouter } from "next-view-transitions";
+import { useRouter } from "next/navigation";
 import { useAuth, usePaymentReturn } from "@zcom/storefront-kit/client";
 import { orderStatusPath } from "@zcom/storefront-kit/core";
 import NoticePage from "@/components/sections/notice/NoticePage";
@@ -11,7 +11,7 @@ import NoticePage from "@/components/sections/notice/NoticePage";
 // order email also points; otherwise checkout's own thank-you screen.
 const PaymentReturn = () => {
   const result = usePaymentReturn();
-  const router = useTransitionRouter();
+  const router = useRouter();
   const { isLoggedIn } = useAuth();
 
   useEffect(() => {

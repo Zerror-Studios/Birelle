@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
-import { useTransitionRouter } from "next-view-transitions";
+import { useRouter } from "next/navigation";
 import type { CountryCode } from "libphonenumber-js";
 import { useAuth as useZcomAuth, useProfile } from "@zcom/storefront-kit/client";
 import { getErrorMessage } from "@zcom/storefront-kit/core";
@@ -64,7 +64,7 @@ const AUTH_MESSAGES: Record<string, string> = {
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const zcom = useZcomAuth();
   const profile = useProfile();
-  const router = useTransitionRouter();
+  const router = useRouter();
   const toast = useToast();
 
   const user = useMemo(() => (zcom.isLoggedIn && profile.profile ? toUser(profile.profile) : null), [zcom.isLoggedIn, profile.profile]);

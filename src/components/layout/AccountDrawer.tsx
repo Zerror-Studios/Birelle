@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RiCloseLine } from "@remixicon/react";
+import Button from "@/components/ui/Button";
 import { isValidPhoneNumber, type CountryCode } from "libphonenumber-js";
 import { PasswordField, PhoneField, TextField } from "@/components/ui/form";
 import { siteConfig } from "@/config/site";
@@ -62,13 +63,9 @@ const validateSignup = (v: SignupValues): Errors<SignupValues> => {
 };
 
 const SubmitButton = ({ pending, children }: { pending: boolean; children: React.ReactNode }) => (
-  <button
-    type="submit"
-    disabled={pending}
-    className="secondary-font mt-10 center h-12 w-full bg-deep text-sm uppercase text-white transition-colors duration-300 hover:bg-ink disabled:opacity-60"
-  >
+  <Button type="submit" disabled={pending} className="mt-10 w-full">
     {pending ? "Please wait…" : children}
-  </button>
+  </Button>
 );
 
 const LoginForm = ({ onSwitch }: { onSwitch: () => void }) => {

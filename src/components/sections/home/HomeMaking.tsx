@@ -283,7 +283,7 @@ const HomeMaking = () => {
             >
               <img
                 src="/images/homepage/who_we_are/main_img.svg"
-                alt=""
+                alt="Birelle — who we are"
                 aria-hidden="true"
                 loading="lazy"
                 className={`absolute -top-11.25 h-[calc(100%+90px)] w-[200%] max-w-none object-cover will-change-transform max-md:-top-7.5 max-md:h-[calc(100%+60px)] ${

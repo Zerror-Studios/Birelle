@@ -1,4 +1,4 @@
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiArrowLeftLine } from "@remixicon/react";
 import { LOOKBOOK_SEASON } from "@/data/lookbook";
 import { ImageSkeleton } from "@/components/ui/skeleton";

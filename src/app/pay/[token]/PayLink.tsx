@@ -5,6 +5,7 @@ import { usePaymentLink } from "@zcom/storefront-kit/client";
 import { formatMoney, getErrorMessage } from "@zcom/storefront-kit/core";
 import type { GetPaymentRequestQuery } from "@zcom/storefront-kit/graphql";
 import NoticePage from "@/components/sections/notice/NoticePage";
+import Button from "@/components/ui/Button";
 
 type Request = NonNullable<GetPaymentRequestQuery["getPaymentRequest"]>;
 
@@ -64,14 +65,9 @@ const PayLink = ({ token, request }: { token: string; request: Request }) => {
         <span className="tabular-nums">{formatMoney(request.amount, request.currency)}</span>
       </p>
       {request.customerNote && <p className="mt-4 text-left">{request.customerNote}</p>}
-      <button
-        type="button"
-        onClick={() => void link.pay()}
-        disabled={busy}
-        className="secondary-font mt-8 h-12 w-full bg-forest text-sm tracking-wide text-white transition-colors duration-500 hover:bg-ink disabled:cursor-wait disabled:opacity-70"
-      >
+      <Button onClick={() => void link.pay()} disabled={busy} className="mt-8 w-full">
         {busy ? "Confirming payment…" : "Pay securely"}
-      </button>
+      </Button>
       {link.state === "failed" && link.error && (
         <p className="mt-4 text-xs text-danger">
           {getErrorMessage({ graphQLErrors: [{ extensions: { reason: link.error } }] })}

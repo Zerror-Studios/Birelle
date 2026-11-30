@@ -7,7 +7,6 @@
   --color-line: #e6e6e6;
   --color-accent: #c49d68;
   --color-deep: #324B55;
-  --color-forest: #144a2c;
   --color-danger: #a3261b;
 
   --spacing-section: 4rem;
@@ -181,37 +180,6 @@ button {
   object-fit: cover;
 }
 
-
-/* ---------- Page transitions --------------------------------------------- */
-/* next-view-transitions wraps every route change in a view transition: the old page fades out, then the new
-   one fades in with a slight lift. Without these rules the browser's 0.25s default cross-fade runs. */
-::view-transition-old(root) {
-  animation: page-fade-out 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-::view-transition-new(root) {
-  animation: page-fade-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-}
-
-@keyframes page-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes page-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
-}
 
 /* ---------- Link underline ----------------------------------------------- */
 /* A 1px bar that draws in from the left on hover and leaves off the right. Put .link-line on the text;

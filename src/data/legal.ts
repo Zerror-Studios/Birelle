@@ -1,12 +1,13 @@
 import { siteConfig } from "@/config/site";
-import { formatPrice } from "@/data/products";
+import { business, fill, rupees } from "@/lib/business";
 
 // ---------------------------------------------------------------------------
-// Policy copy for /privacy-policy, /terms and /cookie-policy.
-// TEMPLATE TEXT — have it reviewed by a lawyer for the markets you sell in before launch.
+// The store's four policies, word for word from Birelle's policy PDFs (November 2026):
+// /privacy-policy (with the cookie wording), /terms, /shipping-policy and /refund-policy.
+// Business details come from src/config/site.ts; any still empty there show as a highlighted [placeholder].
 // ---------------------------------------------------------------------------
 
-/** A paragraph, a bullet list, a table, or the standard "how to reach us" line */
+/** A paragraph, a bullet list, a table, or the "operated by" contact card. Text takes **bold**, [links](/path) and emails. */
 export type LegalBlock =
   | string
   | { list: string[] }
@@ -19,16 +20,27 @@ export type LegalDoc = {
   slug: string;
   eyebrow: string;
   title: string;
+  /** Short name for the policy switcher */
+  short: string;
   intro: string;
   updated: string; // ISO date
   sections: LegalSection[];
 };
 
-const brand = siteConfig.name;
-const entity = siteConfig.legalName;
-const freeOver = formatPrice(siteConfig.shipping.freeOver);
-const returnDays = siteConfig.shipping.returnDays;
-const UPDATED = "2026-10-23";
+const { brand, company, website, email, gateway } = business;
+const { shipping } = siteConfig;
+const UPDATED = "2026-11-27";
+
+// Indian law (IT Rules 2011, DPDP Act 2023) asks for a named Grievance Officer
+const grievanceOfficer: LegalSection = {
+  id: "grievance-officer",
+  title: "Grievance Officer",
+  blocks: [
+    `As required under Indian law, our Grievance Officer is ${business.grievance.name}, reachable at ${business.grievance.email} or ${business.grievance.phone}. Complaints are acknowledged within 48 hours and resolved within 30 days.`,
+  ],
+};
+
+const contactSection: LegalSection = { id: "contact", title: "Contact", blocks: [{ contact: true }] };
 
 // --- Privacy ------------------------------------------------------------------
 
@@ -36,107 +48,83 @@ export const privacyPolicy: LegalDoc = {
   slug: "/privacy-policy",
   eyebrow: "Legal",
   title: "Privacy Policy",
-  intro: `How ${brand} collects, uses and protects your personal information when you shop with us, create an account or get in touch.`,
+  short: "Privacy",
+  intro: `This policy explains what personal information ${company} ("${brand}", "we") collects through ${website}, how we use it and how you can control it. It follows the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023.`,
   updated: UPDATED,
   sections: [
     {
-      id: "who-we-are",
-      title: "Who we are",
+      id: "what-we-collect",
+      title: "What we collect",
       blocks: [
-        `This website is operated by ${entity} ("${brand}", "we", "us"). We are responsible for the personal information described in this policy.`,
-        "By using our website you acknowledge the practices described here. If you do not agree, please do not use the site.",
-      ],
-    },
-    {
-      id: "information-we-collect",
-      title: "Information we collect",
-      blocks: [
-        "We only collect what we need to sell, deliver and support your orders:",
         {
           list: [
-            "Account details — your name, email address, phone number and the preferences you set.",
-            "Order details — the pieces you buy, delivery and billing addresses, and order history.",
-            "Payment details — processed securely by our payment providers. We never store full card numbers.",
-            "Messages — what you send us through the contact form, email or WhatsApp.",
-            "Technical data — basic device and browser information needed to run the site securely.",
+            "**Details you give us:** name, email, phone number, and billing and delivery address.",
+            `**Order details:** what you bought and payment status. Card, UPI and bank details are handled directly by our payment gateway, ${gateway}; we never store them.`,
+            "**Browsing data:** IP address, device, browser and pages visited, collected through cookies and analytics tools.",
           ],
         },
       ],
     },
     {
       id: "how-we-use-it",
-      title: "How we use your information",
+      title: "How we use it",
       blocks: [
         {
           list: [
-            "To process, deliver and support your orders, returns and exchanges.",
-            "To run your account, including your wishlist, saved addresses and order history.",
-            "To answer your questions and provide Client Services.",
-            "To send newsletters and offers — only if you have opted in. You can opt out at any time.",
-            "To prevent fraud, keep the site secure and meet our legal obligations.",
+            "To process, deliver and support your orders, returns and refunds.",
+            "To send order updates by email, SMS or WhatsApp.",
+            "To improve the website and prevent fraud.",
+            "To send offers, only if you opt in. You can unsubscribe at any time.",
+            "To meet legal, tax and accounting requirements.",
           ],
         },
-        "We do not sell your personal information.",
       ],
     },
     {
       id: "sharing",
       title: "Who we share it with",
       blocks: [
-        "We share information only with partners who help us run the store, and only what they need:",
-        {
-          list: [
-            "Payment providers, to take payment securely.",
-            "Courier and logistics partners, to deliver your order.",
-            "Hosting, email and customer-service tools that keep the site and our support running.",
-            "Authorities, where the law requires it.",
-          ],
-        },
-        "Each partner is bound to keep your information confidential and use it only for the service they provide to us.",
+        "We never sell your data. We share it only with the payment gateway, courier partners and service providers that help us run the website (hosting, email, analytics), and with authorities when the law requires it.",
       ],
     },
     {
-      id: "retention",
-      title: "How long we keep it",
+      // The former Cookie Policy, folded in here
+      id: "cookies",
+      title: "Cookies",
       blocks: [
-        "We keep account information while your account is open. Order records are kept for as long as tax and accounting laws require. You can delete your account at any time from Account Settings.",
-      ],
-    },
-    {
-      id: "your-rights",
-      title: "Your rights",
-      blocks: [
-        "Depending on where you live, you may have the right to:",
+        "Cookies keep your cart and preferences and help us understand how the website is used. You can turn them off in your browser, though some features may stop working.",
+        "Cookies, and similar storage in your browser, are small pieces of information a website saves so it can remember things between visits. We use them in three ways:",
         {
           list: [
-            "Access the personal information we hold about you.",
-            "Correct anything that is inaccurate or incomplete.",
-            "Ask us to delete your information.",
-            "Withdraw consent to marketing at any time.",
-            "Raise a concern with your local data protection authority.",
+            "**Essential:** keep your bag, wishlist, sign-in and preferences working. The website can't run without them.",
+            "**Analytics:** show us which pages are visited and how the website performs, so we can improve it.",
+            "**Marketing:** measure our ads. Analytics and marketing cookies are used only with your consent.",
           ],
         },
-        "You can update most details yourself in your account. For anything else, contact us and we will respond promptly.",
+        "Some features load content from other services, such as the country flags in phone fields. Those services have their own privacy and cookie policies.",
       ],
     },
     {
       id: "security",
-      title: "Security",
+      title: "Security and retention",
       blocks: [
-        "Our website uses encrypted connections (HTTPS) and we limit access to personal information to the people who need it. No method of transmission is completely secure, but we work hard to protect your information.",
+        "We use secure (HTTPS) connections and reasonable safeguards to protect your data, and keep it only as long as needed for the purposes above or as the law requires.",
       ],
     },
     {
-      id: "cookies",
-      title: "Cookies and similar technologies",
-      blocks: ["We use browser storage to keep your bag, wishlist and sign-in working. See our Cookie Policy for details."],
+      id: "your-choices",
+      title: "Your choices",
+      blocks: [
+        `You can ask us to access, correct or delete your personal data, or withdraw marketing consent, by emailing ${email}.`,
+      ],
     },
     {
       id: "changes",
-      title: "Changes to this policy",
-      blocks: ["We may update this policy from time to time. The date at the top shows when it last changed."],
+      title: "Changes",
+      blocks: ["We may update this policy at any time. The version on this page, with its last-updated date, applies."],
     },
-    { id: "contact", title: "Contact us", blocks: ["Questions about your privacy?", { contact: true }] },
+    grievanceOfficer,
+    contactSection,
   ],
 };
 
@@ -146,154 +134,206 @@ export const termsAndConditions: LegalDoc = {
   slug: "/terms",
   eyebrow: "Legal",
   title: "Terms and Conditions",
-  intro: `The terms that apply when you browse ${brand} and buy from our online store. Please read them before placing an order.`,
+  short: "Terms",
+  intro: `These Terms apply to your use of ${website} and to every purchase made on it. The website is run by ${company} ("${brand}", "we", "us"). By using the website or placing an order, you agree to these Terms, our Privacy Policy, our Shipping and Delivery Policy and our Returns, Refund and Cancellation Policy.`,
   updated: UPDATED,
   sections: [
     {
-      id: "about",
-      title: "About these terms",
+      id: "using-the-website",
+      title: "Using the website",
       blocks: [
-        `These terms apply to your use of this website and to every order placed with ${entity}. By placing an order you agree to them.`,
-      ],
-    },
-    {
-      id: "products",
-      title: "Our products",
-      blocks: [
-        "We take care to show each piece accurately, but colours can look different from screen to screen and hand-finished prints vary slightly from piece to piece — this is part of their character, not a fault.",
-        "Measurements in our size guides are approximate. If you are unsure about fit, contact us before ordering.",
-      ],
-    },
-    {
-      id: "orders",
-      title: "Orders",
-      blocks: [
-        "Your order is an offer to buy. A contract is formed when we send your order confirmation.",
-        "We may decline or cancel an order — for example if a piece is out of stock, a price was displayed in error, or we suspect fraud. If we cancel after payment, you will be refunded in full.",
-      ],
-    },
-    {
-      id: "pricing",
-      title: "Prices and payment",
-      blocks: [
-        `Prices are shown in ${siteConfig.currency} and include applicable taxes unless stated otherwise. Duties and import taxes for international orders may be charged by your local authorities.`,
-        "We accept major credit and debit cards, PayPal and other methods shown at checkout. Payment is taken when you place your order.",
-      ],
-    },
-    {
-      id: "delivery",
-      title: "Delivery",
-      blocks: [
-        `Complimentary express shipping applies to orders over ${freeOver}. Delivery estimates are shown at checkout and are not guaranteed. Risk in the goods passes to you on delivery.`,
-      ],
-    },
-    {
-      id: "returns",
-      title: "Returns and refunds",
-      blocks: [
-        `You can return unworn, unwashed pieces in their original condition, with tags attached, within ${returnDays} days of delivery.`,
         {
           list: [
-            "Refunds go back to the original payment method once we have received and checked your return.",
-            "Items marked final sale, and pieces that are worn, washed or damaged, cannot be returned.",
-            "This does not affect your statutory rights if an item is faulty.",
+            "You must be 18 or older, or use the website with a parent or guardian's consent.",
+            "Please give accurate details when you order or create an account. You are responsible for activity under your account.",
+            "Do not misuse the website, place fake orders or resell our products commercially without our written consent. We may suspend accounts that do.",
           ],
         },
       ],
     },
     {
-      id: "accounts",
-      title: "Your account",
+      id: "products-and-prices",
+      title: "Products and prices",
       blocks: [
-        "You are responsible for keeping your password safe and for activity on your account. Let us know straight away if you think someone else has access to it.",
+        {
+          list: [
+            "Our pieces are painted and printed, so small differences in colour, print placement and finish are part of the design, not defects. Colours may also look different on different screens.",
+            "Prices are in Indian Rupees and include GST unless stated otherwise. Shipping charges, if any, are shown at checkout.",
+            "Prices, products and offers can change without notice. If an item is listed at a wrong price by mistake, we may cancel the order and refund you in full.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "orders-and-payment",
+      title: "Orders and payment",
+      blocks: [
+        {
+          list: [
+            "An order is confirmed only when we dispatch it. We may refuse or cancel any order (for example, if stock runs out, payment is not received, or the order looks fraudulent) and will refund any amount paid.",
+            `Payments are processed securely by ${gateway}. We do not store your card or bank details.`,
+            "If money is debited but your order is not confirmed, the bank or gateway usually reverses it within 5 to 7 working days. If it doesn't, please contact us.",
+          ],
+        },
       ],
     },
     {
       id: "intellectual-property",
       title: "Intellectual property",
       blocks: [
-        `All content on this site — artwork, prints, photography, text and the ${brand} name and logo — belongs to ${entity} or its licensors. It may not be copied or used commercially without our written permission.`,
+        `All designs, artwork, prints, photos, logos and text on this website belong to ${brand}. They may not be copied or used commercially without our written permission.`,
       ],
     },
     {
       id: "liability",
       title: "Liability",
       blocks: [
-        "Nothing in these terms limits liability that cannot be limited by law. Otherwise, our liability for any order is limited to the price you paid for it, and we are not responsible for losses that were not foreseeable.",
+        "To the extent allowed by law, we are not liable for indirect or consequential loss, or for delays caused by events outside our control (such as courier disruption, natural events or strikes). Our total liability for any order is limited to the amount paid for that order.",
       ],
     },
     {
-      id: "law",
+      id: "governing-law",
       title: "Governing law",
       blocks: [
-        "These terms are governed by the laws of India, and disputes are subject to the jurisdiction of its courts, without affecting any rights you have under the laws of your country of residence.",
+        `These Terms are governed by the laws of India, and the courts at ${business.jurisdiction} have exclusive jurisdiction.`,
       ],
     },
     {
       id: "changes",
-      title: "Changes to these terms",
-      blocks: ["We may update these terms. The version published when you place an order applies to that order."],
+      title: "Changes",
+      blocks: ["We may update these Terms at any time. The version on this page, with its last-updated date, applies."],
     },
-    { id: "contact", title: "Contact us", blocks: ["Questions about these terms?", { contact: true }] },
+    grievanceOfficer,
+    contactSection,
   ],
 };
 
-// --- Cookies ------------------------------------------------------------------
-// Describes what the site really stores today. Update the table if analytics or ads are added.
+// --- Shipping -----------------------------------------------------------------
 
-export const cookiePolicy: LegalDoc = {
-  slug: "/cookie-policy",
+export const shippingPolicy: LegalDoc = {
+  slug: "/shipping-policy",
   eyebrow: "Legal",
-  title: "Cookie Policy",
-  intro: `What ${brand} stores in your browser, why, and how you can control it.`,
+  title: "Shipping and Delivery Policy",
+  short: "Shipping",
+  intro: `This policy explains where ${brand} delivers, how long it takes and what it costs, for orders placed on ${website}.`,
   updated: UPDATED,
   sections: [
     {
-      id: "what-are-cookies",
-      title: "What cookies are",
+      id: "where-we-deliver",
+      title: "Where we deliver",
       blocks: [
-        "Cookies and similar technologies such as local storage are small pieces of information saved by your browser. They let a website remember things between visits — like what is in your bag.",
+        "We deliver across India to serviceable pincodes, which you can check at checkout. We do not ship outside India at the moment.",
       ],
     },
     {
-      id: "what-we-use",
-      title: "What we use",
+      id: "dispatch-and-delivery",
+      title: "Dispatch and delivery time",
       blocks: [
-        "We currently use only strictly necessary storage — the minimum needed for the shop to work. We do not use advertising or tracking cookies.",
+        `Orders are dispatched within ${shipping.dispatchDays} working days. Delivery then usually takes ${shipping.deliveryDays} working days, depending on your location. These are estimates; courier, weather or festive-season delays are outside our control.`,
+      ],
+    },
+    {
+      id: "shipping-charges",
+      title: "Shipping charges",
+      blocks: [
         {
           table: {
-            head: ["Name", "Purpose", "Type", "Kept for"],
+            head: ["Order value", "Shipping"],
             rows: [
-              ["birelle-cart", "Remembers the pieces in your bag", "Local storage", "Until cleared"],
-              ["birelle-session", "Keeps you signed in", "Local storage", "Until you sign out"],
-              ["birelle-wishlists", "Saves your wishlist", "Local storage", "Until cleared"],
-              ["birelle-accounts, birelle-orders, birelle-addresses", "Your account details, order history and saved addresses", "Local storage", "Until you delete your account"],
+              [`Above ${rupees(shipping.freeOver, "₹ free-shipping amount")}`, "Free"],
+              [`Below ${rupees(shipping.freeOver, "₹ free-shipping amount")}`, rupees(shipping.fee, "₹ shipping fee")],
+              ["Cash on Delivery", fill(shipping.cod, "Available, extra ₹___ / Not available")],
             ],
           },
         },
       ],
     },
     {
-      id: "third-parties",
-      title: "Third-party content",
-      blocks: [
-        "Some features load content from other services — for example country flags in phone fields, or Google Maps when you choose “Get directions”. Those services have their own privacy and cookie policies.",
-      ],
+      id: "tracking",
+      title: "Tracking",
+      blocks: ["You will receive a tracking link by email, SMS or WhatsApp once your order is dispatched."],
     },
     {
-      id: "analytics",
-      title: "Analytics and marketing",
+      id: "delivery-issues",
+      title: "Delivery issues",
       blocks: [
-        "We do not currently use analytics or marketing cookies. If we introduce them, we will update this policy and ask for your consent first where the law requires it.",
+        {
+          list: [
+            "Please check your address and phone number at checkout. We are not responsible for delays or failed delivery caused by incorrect details.",
+            "If an order comes back to us undelivered, we will refund the order value less shipping charges, or reship it once you pay the shipping again.",
+            "If the package looks tampered with, please refuse it or contact us within 48 hours with photos.",
+          ],
+        },
       ],
     },
-    {
-      id: "control",
-      title: "Managing cookies",
-      blocks: [
-        "You can clear or block cookies and site data in your browser settings at any time. If you block strictly necessary storage, your bag, wishlist and sign-in will not work.",
-      ],
-    },
-    { id: "contact", title: "Contact us", blocks: ["Questions about this policy?", { contact: true }] },
+    contactSection,
   ],
 };
+
+// --- Returns, refund and cancellation ----------------------------------------
+
+export const refundPolicy: LegalDoc = {
+  slug: "/refund-policy",
+  eyebrow: "Legal",
+  title: "Returns, Refund and Cancellation Policy",
+  short: "Refund & Cancellation",
+  intro: `This policy explains how to cancel an order, exchange or return a piece, and when you get a refund for purchases on ${website}.`,
+  updated: UPDATED,
+  sections: [
+    {
+      id: "cancellation",
+      title: "Cancellation",
+      blocks: [
+        {
+          list: [
+            `You can cancel an order before it is dispatched by emailing ${email} with your order number. Prepaid orders cancelled this way are refunded in full.`,
+            "Once an order is dispatched, it cannot be cancelled.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "exchanges-and-returns",
+      title: "Exchanges and returns",
+      blocks: [
+        {
+          list: [
+            `You can request a size exchange or a return within ${shipping.returnDays} days of delivery by emailing ${email} with your order number and reason.`,
+            "Items must be unused, unwashed, with all tags and original packaging. Items that don't pass our quality check will be sent back to you.",
+            "Exchanges depend on stock. If your size is not available, we will issue store credit.",
+            `For returns that are not due to a fault on our side, we issue ${fill(shipping.nonFaultReturn, "store credit / a refund")}, less a reverse-pickup fee of ${rupees(shipping.reversePickupFee, "₹ reverse-pickup fee")}.`,
+          ],
+        },
+      ],
+    },
+    {
+      id: "not-eligible",
+      title: "Not eligible for exchange or return",
+      blocks: ["Sale or discounted items, gift cards, and pieces that are used, washed, altered or missing tags."],
+    },
+    {
+      id: "damaged-or-wrong-items",
+      title: "Damaged, defective or wrong items",
+      blocks: [
+        "Email us within 48 hours of delivery with photos and an unboxing video. Once verified, we will replace the item or refund it in full, including shipping. Small variations in painted or printed details are part of the design and are not defects.",
+      ],
+    },
+    {
+      id: "refunds",
+      title: "Refunds",
+      blocks: [
+        {
+          list: [
+            "Refunds are processed within 7 working days of approval, to the original payment method. Your bank may take a few more days to show it.",
+            "For Cash on Delivery orders, refunds are made to a bank account or UPI ID you share with us.",
+            "Shipping and COD charges are non-refundable, unless the item was damaged, defective or wrong.",
+          ],
+        },
+      ],
+    },
+    contactSection,
+  ],
+};
+
+/** Every policy, in footer order — the switcher on each policy page lists them */
+export const policies = [privacyPolicy, termsAndConditions, shippingPolicy, refundPolicy];

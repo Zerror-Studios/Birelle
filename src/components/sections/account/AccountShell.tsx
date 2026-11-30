@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import NextLink from "next/link";
-import { useTransitionRouter } from "next-view-transitions";
 import { RiLogoutBoxRLine } from "@remixicon/react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
@@ -64,7 +63,7 @@ const AccountShell = ({ children }: { children: React.ReactNode }) => {
   // Wait for a returning customer's session to be restored before deciding they're signed out
   const hydrated = useHydrated() && isReady;
   const pathname = usePathname();
-  const router = useTransitionRouter();
+  const router = useRouter();
   const navRef = useRef<HTMLOListElement>(null);
 
   // Signed out: back to the home page with the sign-in drawer open, returning here afterwards

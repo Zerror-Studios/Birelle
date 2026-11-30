@@ -3,12 +3,11 @@
  * they get dropped into and the fixed 60 Hz simulation clock. Plain TS (no
  * React) so the render loop never triggers re-renders.
  */
-import Fabric from "./Fabric";
+import Fabric, { SOLVER_PASSES } from "./Fabric";
 import type { Bag, GarmentAsset, Grab } from "./types";
 
 const STEP_MS = 1000 / 60;
 const RAIN_MS = 2000; // all garments arrive within this window
-const SOLVER_ITERATIONS = 8;
 const HAND_FOLLOW = 0.45; // how quickly the held patch catches up with the pointer (per step)
 const BAG_LIFT_FRAMES = 45; // longest the hand spends carrying a piece over the bag's mouth
 const BAG_FALL_FRAMES = 50; // …and the longest the piece takes to land inside
@@ -156,8 +155,8 @@ export default class Playground {
       grab.x += (grab.targetX - grab.x) * HAND_FOLLOW;
       grab.y += (grab.targetY - grab.y) * HAND_FOLLOW;
     }
-    for (const f of fabrics) f.integrate(this.time, this.reduced);
-    for (let i = 0; i < SOLVER_ITERATIONS; i++) for (const f of fabrics) f.solve(this.surface, this.W, grab, i, bag);
+    for (const f of fabrics) f.integrate(this.time, this.reduced, grab?.fabric === f);
+    for (let i = 0; i < SOLVER_PASSES; i++) for (const f of fabrics) f.solve(this.surface, this.W, grab, i, bag);
     for (const f of fabrics) f.settle(grab);
   }
 

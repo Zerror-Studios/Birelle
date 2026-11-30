@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiHeartFill, RiHeartLine } from "@remixicon/react";
 import Button from "@/components/ui/Button";
 import { formatPrice } from "@/data/products";
@@ -279,7 +279,7 @@ const HomeCuratedCarousel = ({ products }: { products: Product[] }) => {
           className="home-curated__canvas absolute left-1/2 top-0 z-10 -ml-[30vw] aspect-3/4 w-[60vw] md:-ml-[10vw] md:w-[20vw]"
         >
           {/* Plain image underneath until the WebGL textures are ready */}
-          <img src={activeProduct.featured} alt="" draggable={false} className="cover absolute inset-0" />
+          <img src={activeProduct.featured} alt={activeProduct.title} draggable={false} className="cover absolute inset-0" />
           <CuratedWaveCanvas srcs={FEATURED} position={positionRef} onWake={onWaveWake} />
 
           <Link href={activeProduct.href} draggable={false} className="absolute inset-0" aria-label={activeProduct.title}>

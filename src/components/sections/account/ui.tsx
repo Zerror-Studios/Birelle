@@ -78,7 +78,7 @@ export const EmptyState = ({
 const statusStyles: Record<OrderStatus, { label: string; className: string }> = {
   processing: { label: "Processing", className: "text-deep before:bg-deep" },
   shipped: { label: "Shipped", className: "text-accent before:bg-accent" },
-  delivered: { label: "Delivered", className: "text-forest before:bg-forest" },
+  delivered: { label: "Delivered", className: "text-deep before:bg-deep" },
   cancelled: { label: "Cancelled", className: "text-danger before:bg-danger" },
 };
 

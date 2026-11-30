@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiAddLine, RiSearchLine } from "@remixicon/react";
 import Button from "@/components/ui/Button";
 import { faqGroups, type FaqItem } from "@/data/faq";
+import RichText from "@/components/ui/RichText";
 import { scrollToSection } from "@/lib/scroll";
 
 const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
@@ -39,7 +40,9 @@ const Question = ({ item }: { item: FaqItem }) => {
         className={`grid transition-[grid-template-rows] duration-500 ${ease} ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div className="min-h-0 overflow-hidden">
-          <p className="max-w-2xl pb-6 pr-10 text-sm leading-relaxed text-muted">{item.a}</p>
+          <p className="max-w-2xl pb-6 pr-10 text-sm leading-relaxed text-muted">
+            <RichText text={item.a} />
+          </p>
         </div>
       </div>
     </li>
@@ -115,7 +118,7 @@ const FaqContent = () => {
         <div className="mt-16 flex flex-col items-start gap-6 bg-neutral-100 p-6 md:mt-20 md:flex-row md:items-center md:justify-between md:p-10">
           <div>
             <p className="primary-font text-xl text-ink md:text-2xl">Still need help?</p>
-            <p className="mt-2 text-sm text-muted">Our Client Advisors are happy to help with anything else.</p>
+            <p className="mt-2 text-sm text-muted">We&apos;re happy to help with anything else.</p>
           </div>
           <Button href="/contact">Contact us</Button>
         </div>

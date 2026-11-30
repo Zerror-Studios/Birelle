@@ -21,7 +21,7 @@ const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const Flag = ({ code, lazy = false }: { code: CountryCode; lazy?: boolean }) => (
   <img
     src={flagUrl(code)}
-    alt=""
+    alt={`${code} flag`}
     width={20}
     height={14}
     loading={lazy ? "lazy" : undefined}

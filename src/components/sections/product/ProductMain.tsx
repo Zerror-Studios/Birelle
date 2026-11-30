@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { RiArrowLeftSLine, RiCheckLine, RiHeartFill, RiHeartLine, RiShareForwardLine } from "@remixicon/react";
@@ -9,6 +9,10 @@ import { formatPrice, getColours, getSizes, swatchFor } from "@/data/products";
 import { ONE_SIZE, isSizeAvailable } from "@/lib/zcom/adapters";
 import type { Product } from "@/types";
 import { ImageSkeleton } from "@/components/ui/skeleton";
+import RichText from "@/components/ui/RichText";
+import Button from "@/components/ui/Button";
+import { siteConfig } from "@/config/site";
+import { rupees } from "@/lib/business";
 import { useCart } from "@/components/providers/CartProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -17,7 +21,9 @@ gsap.registerPlugin(useGSAP);
 
 const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
-// Dummy copy for the info drawers
+const { shipping, contact } = siteConfig;
+
+// Info drawers; shipping and returns follow the policies (src/data/legal.ts)
 const details = [
   {
     title: "Size Guide",
@@ -25,11 +31,19 @@ const details = [
   },
   {
     title: "Shipping, Exchange & Returns",
-    body: "Complimentary express shipping on orders over $250. Exchanges and returns are accepted within 14 days of delivery, unworn and with original tags.",
+    body: [
+      "Delivered across India.",
+      shipping.freeOver != null && `Free shipping on orders above ${rupees(shipping.freeOver)}.`,
+      `Orders are dispatched within ${shipping.dispatchDays} working days and usually arrive ${shipping.deliveryDays} working days later.`,
+      `Exchanges and returns are accepted within ${shipping.returnDays} days of delivery, unused, unwashed and with all tags.`,
+      "See our [Shipping and Delivery](/shipping-policy) and [Refund and Cancellation](/refund-policy) policies.",
+    ]
+      .filter(Boolean)
+      .join(" "),
   },
   {
     title: "Customer Service",
-    body: "Our client advisors are available Monday to Friday, 9am – 6pm, to help with sizing, orders and styling.",
+    body: `Questions about sizing, an order or styling? [Contact us](/contact)${contact.hours ? ` (${contact.hours})` : ""} and we'll get back to you.`,
   },
 ];
 
@@ -89,8 +103,8 @@ const ProductMain = ({ product }: { product: Product }) => {
             <img
               src={src}
               alt={i === 0 ? product.title : `${product.title} styled on model`}
-              // Packshot sits centred at 80% width; the model shot fills the frame
-              className={i === 0 ? "max-h-full w-[60%] object-contain" : "cover"}
+              // Both fill the frame: the square packshots have white space around the garment, which the crop trims
+              className="cover"
               fetchPriority={i === 0 ? "high" : undefined}
               loading={i === 0 ? undefined : "lazy"}
             />
@@ -187,13 +201,7 @@ const ProductMain = ({ product }: { product: Product }) => {
 
             {/* Add to cart + wishlist */}
             <div className="pdp-reveal mt-3 flex w-full gap-2">
-            <button
-              type="button"
-              onClick={addToCart}
-              className={`relative h-11 flex-1 overflow-hidden text-xs uppercase tracking-wider text-ink transition-colors duration-500 ${
-                added ? "bg-deep text-white" : "bg-[#b9c7cf] hover:bg-deep hover:text-white"
-              }`}
-            >
+            <Button onClick={addToCart} className={`relative flex-1 overflow-hidden ${added ? "bg-ink!" : ""}`}>
               <span
                 className={`absolute inset-0 center transition-[translate,opacity] duration-500 ${ease} ${
                   added ? "-translate-y-full opacity-0" : "translate-y-0 opacity-100"
@@ -209,13 +217,13 @@ const ProductMain = ({ product }: { product: Product }) => {
               >
                 <RiCheckLine size={14} /> {added ? `Added — size ${size}` : ""}
               </span>
-            </button>
+            </Button>
             <button
               type="button"
               aria-label={wishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
               aria-pressed={wishlisted}
               onClick={() => wishlist.toggle(product.id)}
-              className="center size-11 shrink-0 border border-ink/20 text-ink transition-colors duration-300 hover:border-ink active:scale-95"
+              className="center size-12 shrink-0 border border-ink/20 text-ink transition-colors duration-300 hover:border-ink active:scale-95"
             >
               {wishlisted ? <RiHeartFill size={18} className="animate-panel-in" /> : <RiHeartLine size={18} />}
             </button>
@@ -244,7 +252,9 @@ const ProductMain = ({ product }: { product: Product }) => {
                     </button>
                     <div className={`grid transition-[grid-template-rows] duration-500 ${ease} ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
                       <p className="overflow-hidden text-sm  text-muted" inert={!open}>
-                        <span className="block pb-3">{d.body}</span>
+                        <span className="block pb-3">
+                          <RichText text={d.body} />
+                        </span>
                       </p>
                     </div>
                   </li>

@@ -26,7 +26,7 @@ export const organizationSchema = () => ({
   "@type": "ClothingStore",
   "@id": ORG_ID,
   name: siteConfig.name,
-  legalName: siteConfig.legalName,
+  ...(siteConfig.legalName ? { legalName: siteConfig.legalName } : {}),
   description: siteConfig.description,
   url: absoluteUrl("/"),
   logo: absoluteUrl(siteConfig.logo),
@@ -80,7 +80,7 @@ const offerFor = (product: Product) => ({
   itemCondition: "https://schema.org/NewCondition",
   seller: { "@id": ORG_ID },
   // Only the free-shipping threshold is known; add a paid rate here once it's set
-  ...(product.price >= siteConfig.shipping.freeOver
+  ...(siteConfig.shipping.freeOver != null && product.price >= siteConfig.shipping.freeOver
     ? {
         shippingDetails: {
           "@type": "OfferShippingDetails",
@@ -156,6 +156,7 @@ export const faqSchema = (items: { q: string; a: string }[]) => ({
   mainEntity: items.map(({ q, a }) => ({
     "@type": "Question",
     name: q,
-    acceptedAnswer: { "@type": "Answer", text: a },
+    // "[label](/path)" links in the copy read as their label
+    acceptedAnswer: { "@type": "Answer", text: a.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") },
   })),
 });

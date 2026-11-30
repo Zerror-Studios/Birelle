@@ -26,6 +26,7 @@ export const COLOUR_SWATCHES: Record<string, string> = {
   Sand: "#d8c7a5",
   Navy: "#1f2a44",
   Multicolour: "conic-gradient(#e0a458, #5b8fb9, #8bb174, #c8553d, #e0a458)",
+  "Black & White": "linear-gradient(135deg, #111111 50%, #f4f2ec 50%)",
 };
 
 /** A swatch for any colour name: the design's palette first, then the CSS colour of that name */

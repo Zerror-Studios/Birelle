@@ -21,8 +21,11 @@ function createMesh(fabric: Fabric, viewport: ViewportUniform): GarmentMesh {
   const geo = new THREE.BufferGeometry();
   const position = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
   position.setUsage(THREE.DynamicDrawUsage);
-  fabric.writeVertices(position.array as Float32Array);
+  const shade = new THREE.BufferAttribute(new Float32Array(n), 1);
+  shade.setUsage(THREE.DynamicDrawUsage);
+  fabric.writeVertices(position.array as Float32Array, shade.array as Float32Array);
   geo.setAttribute("position", position);
+  geo.setAttribute("aShade", shade);
 
   const uv = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) {
@@ -107,8 +110,10 @@ const GarmentLayer = ({ playground, onFrame }: GarmentLayerProps) => {
         root.add(mesh);
       } else if (mesh.userData.version !== fabric.version) {
         const attr = mesh.geometry.attributes.position as THREE.BufferAttribute;
-        fabric.writeVertices(attr.array as Float32Array);
+        const shade = mesh.geometry.attributes.aShade as THREE.BufferAttribute;
+        fabric.writeVertices(attr.array as Float32Array, shade.array as Float32Array);
         attr.needsUpdate = true;
+        shade.needsUpdate = true;
         mesh.userData.version = fabric.version;
       }
       const layer = Math.min(order, MAX_LAYERS - 1);

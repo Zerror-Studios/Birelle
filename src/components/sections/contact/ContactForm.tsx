@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { RiCheckLine } from "@remixicon/react";
 import { isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
-import { PhoneField, TextArea, TextField } from "@/components/ui/form";
+import { PhoneField, SelectField, TextArea, TextField } from "@/components/ui/form";
+import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { siteConfig } from "@/config/site";
@@ -102,76 +103,60 @@ const ContactForm = () => {
 
   if (sent) {
     return (
-      <div className="contact-sent flex animate-panel-in flex-col items-start border border-line p-6 md:p-10">
-        <span className="center size-10 rounded-full bg-forest text-white">
+      <div className="contact-sent flex animate-panel-in flex-col items-start">
+        <span className="center size-10 rounded-full bg-deep text-white">
           <RiCheckLine size={20} />
         </span>
         <h2 className="primary-font mt-6 text-2xl text-ink md:text-3xl">Thank you, {values.firstName}</h2>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
-          Your message has reached our Client Services team. We&apos;ll reply to{" "}
+          Your message has reached our team. We&apos;ll reply to{" "}
           <span className="text-ink">{values.email}</span> as soon as we can.
         </p>
-        <button
-          type="button"
+        <Button
           onClick={() => {
             setSent(false);
             setValues((v) => ({ ...v, orderNumber: "", message: "" }));
           }}
-          className="secondary-font mt-10 h-12 border border-ink/30 px-8 text-sm uppercase text-ink transition-colors duration-300 hover:border-ink"
+          className="mt-10"
         >
           Send another message
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <form noValidate onSubmit={submit} className="contact-form relative border border-line p-6 md:p-10" aria-labelledby="contact-form-title">
-      <h2 id="contact-form-title" className="primary-font text-2xl text-ink md:text-3xl">
+    <form noValidate onSubmit={submit} className="contact-form relative" aria-labelledby="contact-form-title">
+      <h2 id="contact-form-title" className="secondary-font text-xs uppercase tracking-wide text-ink">
         Send us a message
       </h2>
-      <p className="mt-3 text-sm leading-relaxed text-muted">Fill in the form and a Client Advisor will be in touch.</p>
-      <p className="mt-6 text-right text-xs text-muted">Required fields*</p>
 
-      {/* Topic */}
-      <fieldset className="mt-2">
-        <legend className="text-xs text-muted">What is your message about?*</legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {CONTACT_TOPICS.map((t) => (
-            <label key={t} className="cursor-pointer">
-              <input
-                type="radio"
-                name="topic"
-                value={t}
-                checked={values.topic === t}
-                onChange={() => set("topic")(t as ContactTopic)}
-                className="peer sr-only"
-              />
-              <span className="flex h-9 items-center border border-ink/30 px-4 text-xs text-ink transition-colors duration-300 hover:border-ink peer-checked:border-deep peer-checked:bg-deep peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
-                {t}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+        <SelectField
+          label="Topic"
+          name="topic"
+          options={[...CONTACT_TOPICS]}
+          className="sm:col-span-2"
+          value={values.topic}
+          onChange={(t) => set("topic")(t as ContactTopic)}
+          error={errors.topic}
+        />
         <TextField
-          label="First name*"
+          label="First name"
           autoComplete="given-name"
           value={values.firstName}
           onChange={set("firstName")}
           error={errors.firstName}
         />
         <TextField
-          label="Last name*"
+          label="Last name"
           autoComplete="family-name"
           value={values.lastName}
           onChange={set("lastName")}
           error={errors.lastName}
         />
         <TextField
-          label="Email*"
+          label="Email"
           type="email"
           autoComplete="email"
           className="sm:col-span-2"
@@ -198,10 +183,10 @@ const ContactForm = () => {
           />
         )}
         <TextArea
-          label="Your message*"
-          rows={6}
+          label="Message"
+          rows={5}
           maxLength={MESSAGE_MAX}
-          className="mt-2 sm:col-span-2"
+          className="sm:col-span-2"
           value={values.message}
           onChange={set("message")}
           error={errors.message}
@@ -216,21 +201,18 @@ const ContactForm = () => {
         </label>
       </div>
 
-      <p className="mt-6 text-xs leading-relaxed text-muted">
-        We use your details only to answer your enquiry. See our{" "}
-        <Link href="/privacy-policy" className="text-ink underline underline-offset-2 hover:opacity-60">
-          Privacy Policy
-        </Link>
-        .
-      </p>
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="secondary-font mt-8 h-12 w-full bg-deep text-sm uppercase text-white transition-colors duration-300 hover:bg-ink disabled:opacity-60 sm:w-auto sm:px-12"
-      >
-        {pending ? "Sending…" : "Send message"}
-      </button>
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
+        <Button type="submit" disabled={pending} className="w-full shrink-0 sm:w-auto sm:px-12">
+          {pending ? "Sending…" : "Send message"}
+        </Button>
+        <p className="text-xs leading-relaxed text-muted">
+          We only use your details to reply. See our{" "}
+          <Link href="/privacy-policy" className="text-ink underline underline-offset-2 hover:opacity-60">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </div>
     </form>
   );
 };

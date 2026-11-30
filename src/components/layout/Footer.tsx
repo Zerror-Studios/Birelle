@@ -1,18 +1,19 @@
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { business } from "@/lib/business";
+import RichText from "@/components/ui/RichText";
 
 const columns = [
-    {
+  {
     title: "Company",
     links: [
       { label: "Who We Are", href: "/about" },
-      { label: "Campaign", href: "/campaign" },
+      { label: "Lookbook", href: "/lookbook" },
     ],
   },
   {
     title: "Support",
     links: [
-      { label: "Delivery & returns", href: "/faq#delivery" },
       { label: "FAQ", href: "/faq" },
       { label: "Your account", href: "/account" },
       { label: "Contact", href: "/contact" },
@@ -23,18 +24,18 @@ const columns = [
     links: [
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms and Conditions", href: "/terms" },
-      { label: "Cookie Policy", href: "/cookie-policy" },
-      { label: "Faq", href: "/faq" },
+      { label: "Shipping & Delivery", href: "/shipping-policy" },
+      { label: "Refund & Cancellation", href: "/refund-policy" },
     ],
   },
 ];
 
-// Accounts come from src/config/site.ts — each one links once its URL is filled in
+// Accounts come from src/config/site.ts — each appears once its URL is filled in (no dead names)
 const socials = [
   { label: "Instagram", href: siteConfig.socials.instagram },
   { label: "Facebook", href: siteConfig.socials.facebook },
   { label: "YouTube", href: siteConfig.socials.youtube },
-];
+].filter((s) => s.href);
 
 const STUDIO_URL = "https://zerrorstudios.com";
 
@@ -44,7 +45,7 @@ const Footer = () => {
       {/* Painted garden scene — transparent sky leaves room for the links (mobile: below them) */}
       <img
         src="/images/footer/footer.webp"
-        alt=""
+        alt="Painted garden scene"
         aria-hidden="true"
         loading="lazy"
         className="site-footer__art pointer-events-none order-last -mt-[15vw] block min-h-0 w-full flex-1 object-cover object-bottom md:absolute md:inset-0 md:mt-0 md:h-full"
@@ -67,27 +68,27 @@ const Footer = () => {
             </nav>
           ))}
 
-          <nav aria-label="Follow us">
-            <h2 className="secondary-font text-sm font-semibold">Follow</h2>
-            <ul className="mt-4 space-y-3 text-sm">
-              {socials.map(({ label, href }) => (
-                <li key={label}>
-                  {href ? (
+          {socials.length > 0 && (
+            <nav aria-label="Follow us">
+              <h2 className="secondary-font text-sm font-semibold">Follow</h2>
+              <ul className="mt-4 space-y-3 text-sm">
+                {socials.map(({ label, href }) => (
+                  <li key={label}>
                     <Link href={href} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-60">
                       <span className="link-line">{label}</span>
                     </Link>
-                  ) : (
-                    <span>{label}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
 
         {/* Legal line + studio credit */}
         <div className="mt-12 space-y-1.5 text-sm  ">
-          <p>© {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {siteConfig.name}, operated by <RichText text={business.company} />. All rights reserved.
+          </p>
           <p>
             Developed by{" "}
             <Link href={STUDIO_URL} target="_blank" rel="noopener noreferrer" className="text-ink transition-opacity hover:opacity-60">
