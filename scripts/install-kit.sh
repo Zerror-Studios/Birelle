@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Installs dependencies on a build server (Vercel / AWS). @zcom/storefront-kit
+# Installs dependencies on a build server (AWS Amplify, from amplify.yml). @zcom/storefront-kit
 # comes from a private GitHub repo, so the build needs read access to it, from
 # either hosting env variable:
 #   GITHUB_TOKEN        the shared fine-grained read token (the kit README's
-#                       "Build token"; a Vercel team shared variable)
+#                       "Build token"; an Amplify environment variable)
 #   KIT_DEPLOY_KEY_B64  base64 of a read-only SSH deploy key on the kit repo
 # Without either (e.g. on your machine) it is a plain `npm ci` using your own
 # GitHub access. Neither value is ever printed.

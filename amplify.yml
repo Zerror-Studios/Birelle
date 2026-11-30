@@ -1,0 +1,28 @@
+# AWS Amplify Hosting build (Next.js SSR). Replaces vercel.json (2026-11-30): every ZCommerce frontend runs
+# on Amplify.
+#
+# - The kit (@zcom/storefront-kit) is a git dependency on a private repo (the lockfile pins git+ssh). Amplify
+#   has no SSH key, so scripts/install-kit.sh points git at https with GITHUB_TOKEN (the shared read token,
+#   set as an Amplify environment variable) and runs `npm ci`. The token is never printed.
+# - Amplify gives console variables to the build only. The kit's server-only variables are read at runtime
+#   (the proxy, server pages and the well-known route), so they are written to .env.production for the
+#   server. They have no NEXT_PUBLIC_ prefix and never reach the browser.
+# - Node 24 (package.json engines).
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 24 && nvm use 24
+        - bash scripts/install-kit.sh
+    build:
+      commands:
+        - env | grep -E '^(API_GATEWAY_URL|EDGE_SHARED_SECRET|ZCOM_STORE_SLUG|ZCOM_TRUSTED_IP_HEADER|ZCOM_TRUST_FORWARDED_FOR|ZCOM_REVALIDATE_SECONDS|ZCOM_DATA_CACHE|SITE_NOINDEX|CSP_REPORT_ONLY)=' >> .env.production || true
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - "**/*"
+  cache:
+    paths:
+      - .next/cache/**/*

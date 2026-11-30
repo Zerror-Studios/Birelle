@@ -95,3 +95,26 @@ Typical section:
   </div>
 </section>
 ```
+
+## Zcom storefront kit
+
+Rules for Claude and developers: [`CLAUDE.md`](CLAUDE.md); every doc: [`docs/README.md`](docs/README.md).
+
+The store runs on `@zcom/storefront-kit` **v2.2.0** (installed from its GitHub tag; `scripts/install-kit.sh` on the build server; the tag's commit is allowed in `allowScripts`). Upgrading: bump the tag in `package.json`, update the `allowScripts` key to the tag's full commit hash, run `npm install "@zcom/storefront-kit@github:Zerror-Studios/zcom-storefront-kit#vX.Y.Z"`, then follow the kit's `CHANGELOG.md` "Upgrading a store" notes.
+
+Pages the backend links to (fixed paths, noindex, disallowed in `robots.ts`; each reads its token once and strips it from the address bar):
+
+| Path | From | Kit hook |
+| --- | --- | --- |
+| `/email/confirm?token=…` | double opt-in email | `useEmailConfirmPage` |
+| `/email/preferences?token=…` | footer of every store email | `useEmailPreferencesPage` |
+| `/delivery/update?token=…` | delivery-failed WhatsApp and email | `useDeliveryUpdate` |
+| `/unsubscribe`, `/review/unsubscribe`, `/back-in-stock/confirm`, `/reset-password`, `/review`, `/pay/[token]`, `/orders/status/[token]` | older store emails | see each page |
+
+Consent: every box is unticked (`src/lib/consent.ts` holds the wording and its notice versions; change the version when the wording changes). Checkout sends the email box as the guest's `acceptsMarketing` (signed in: `useMyEmailPreferences`) and the WhatsApp box as `whatsappUpdates`; sign-up sends its box as `acceptsMarketing`; Account › Settings › Communication uses `useMyEmailPreferences` and `useMyWhatsAppPreferences`. The product page calls `useRecordProductView`. The store has no in-account password change in the API: Settings › Password emails a reset link.
+
+Also on the kit: the cookie banner (`ConsentBanner`, reopened by the footer's "Cookie preferences"), "Notify me" on sold-out sizes (`useBackInStock`), email-code sign-in in the account drawer (`useCodeSignIn`), the contact form (`useContactForm`), and the store's sign-up pop-up and footer form (`components/signup/`; nothing shows until the merchant makes a form in Marketing › Forms).
+
+## Hosting and branches
+
+AWS Amplify (`amplify.yml`): Node 24, `scripts/install-kit.sh` fetches the private kit with the shared `GITHUB_TOKEN`, the kit's server variables (`API_GATEWAY_URL`, `EDGE_SHARED_SECRET`, `ZCOM_STORE_SLUG`, …) are written to `.env.production`, then `npm run build`. Set `NEXT_PUBLIC_TENANT_DOMAIN` and `NEXT_PUBLIC_SITE_URL` in the Amplify app too. Branches: `dev` → `uat` → `main` (production), kept in sync by fast-forward.

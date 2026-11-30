@@ -30,7 +30,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files: none are committed; production values live in the hosting dashboard (Vercel / Amplify)
+# env files: none are committed; production values live in the hosting dashboard (AWS Amplify)
 .env*
 
 # vercel
