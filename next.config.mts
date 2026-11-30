@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "media.zerrorstudios.com" }],
   },
-  // Shopify's paths (backend PRD-053, owner 2026-12-01): every page lives at its Shopify path, so only aliases
+  // Shopify's paths (backend PRD-054, owner 2026-12-01): every page lives at its Shopify path, so only aliases
   // remain here. Birelle is pre-launch, so its own old paths (/shop, /about, /terms…) get no redirects.
   async redirects() {
     return [
