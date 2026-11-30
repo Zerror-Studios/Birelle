@@ -9,6 +9,8 @@ import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { siteConfig } from "@/config/site";
+import { useContactForm } from "@zcom/storefront-kit/client";
+import { getErrorMessage } from "@zcom/storefront-kit/core";
 import {
   CONTACT_TOPICS,
   MESSAGE_MAX,
@@ -40,6 +42,8 @@ const ContactForm = () => {
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
+  // Saved as a contact message in the store's Zcom dashboard (customer service submitContactForm)
+  const contact = useContactForm();
 
   // Signed in: start with the account's name, email and phone (once per user)
   const [prefilledFor, setPrefilledFor] = useState<string | null>(null);
@@ -79,23 +83,30 @@ const ContactForm = () => {
       return;
     }
 
+    // Honeypot: a hidden field people never see; bots that fill it get a quiet "success"
+    if (honeypot) {
+      setSent(true);
+      return;
+    }
+
     setPending(true);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, website: honeypot }),
+      const subject = payload.orderNumber ? `${payload.topic} (order ${payload.orderNumber})` : payload.topic;
+      const ok = await contact.submit({
+        name: `${payload.firstName} ${payload.lastName}`.trim(),
+        email: payload.email.trim(),
+        phoneNumber: payload.phone,
+        subject,
+        message: payload.message.trim(),
       });
-      const data = (await res.json()) as { ok: boolean; errors?: ContactErrors };
-      if (!data.ok) {
-        setErrors(data.errors ?? {});
-        toast.error("We couldn't send your message", { description: "Please check the highlighted fields." });
+      if (!ok) {
+        toast.error("We couldn't send your message", { description: "Please try again in a moment." });
         return;
       }
       setSent(true);
       toast.success("Message sent");
-    } catch {
-      toast.error("We couldn't send your message", { description: "Check your connection and try again." });
+    } catch (error) {
+      toast.error("We couldn't send your message", { description: getErrorMessage(error) });
     } finally {
       setPending(false);
     }

@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Personal, session-only pages
-      disallow: ["/checkout", "/account", "/api/", "/v1/", "/pay/", "/reset-password", "/unsubscribe", "/back-in-stock/", "/review"],
+      disallow: ["/checkout", "/account", "/api/", "/v1/", "/pay/", "/reset-password", "/unsubscribe", "/back-in-stock/", "/review", "/email/", "/delivery/"],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
     host: siteConfig.url,

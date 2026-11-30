@@ -295,3 +295,9 @@ button {
     animation: none;
   }
 }
+
+/* Cookie banner: its server-rendered copy is hidden for a shopper whose choice is already stored
+   (the consent script sets data-zcom-consent on <html> before the first paint; kit README §4) */
+html[data-zcom-consent] .consent-banner[data-initial] {
+  display: none;
+}

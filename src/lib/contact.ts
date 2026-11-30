@@ -1,4 +1,4 @@
-// Shared by the contact form and /api/contact, so the browser and server check the same rules
+// Rules for the /contact form (sent to the store through the kit's useContactForm)
 
 export const CONTACT_TOPICS = [
   "Order & delivery",

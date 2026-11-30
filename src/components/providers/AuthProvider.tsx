@@ -18,6 +18,8 @@ type SignUpData = {
   phoneCountry: CountryCode;
   phone: string;
   password: string;
+  /** The sign-up form's unticked news box; never true unless the shopper ticked it */
+  acceptsMarketing: boolean;
 };
 
 type AuthResult = { ok: true; user: User } | { ok: false; error: string };
@@ -43,6 +45,8 @@ type AuthContextValue = {
   closeLogin: () => void;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (data: SignUpData) => Promise<AuthResult>;
+  /** After the kit's email-code sign-in (useCodeSignIn) signed the shopper in: load the profile, close, carry on */
+  finishSignIn: () => Promise<AuthResult>;
   updateUser: (patch: Partial<Omit<User, "id" | "email" | "createdAt">>) => void;
   signOut: () => void;
   deleteAccount: () => void;
@@ -123,7 +127,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           lastName: data.lastName.trim(),
           phoneNumber: data.phone,
           countryCode: toDialCode(data.phoneCountry),
-          acceptsMarketing: true,
+          acceptsMarketing: data.acceptsMarketing,
         });
         return await complete();
       } catch (error) {
@@ -143,7 +147,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           lastName: next.lastName,
           phoneNumber: next.phone,
           countryCode: toDialCode(next.phoneCountry),
-          emailSubscribedStatus: next.marketingEmails ? 1 : 0,
+          // Email consent is never written here: it goes through the account's email box (double opt-in)
         })
         .catch((error) => toast.error(getErrorMessage(error)));
     },
@@ -187,13 +191,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       closeLogin,
       signIn,
       signUp,
+      finishSignIn: complete,
       updateUser,
       signOut,
       deleteAccount,
       isSigningOut,
       requireAuth,
     }),
-    [user, isReady, isLoginOpen, openCount, loginMode, openLogin, closeLogin, signIn, signUp, updateUser, signOut, deleteAccount, isSigningOut, requireAuth],
+    [user, isReady, isLoginOpen, openCount, loginMode, openLogin, closeLogin, signIn, signUp, complete, updateUser, signOut, deleteAccount, isSigningOut, requireAuth],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -16,7 +16,7 @@
     "@gsap/react": "^2.1.2",
     "@react-three/fiber": "^9.8.2",
     "@remixicon/react": "^4.6.0",
-    "@zcom/storefront-kit": "github:Zerror-Studios/zcom-storefront-kit#v1.3.0",
+    "@zcom/storefront-kit": "github:Zerror-Studios/zcom-storefront-kit#v2.2.0",
     "graphql": "^16.15.0",
     "gsap": "^3.13.0",
     "lenis": "^1.3.8",
@@ -42,5 +42,8 @@
   },
   "overrides": {
     "jsdom": "^26.1.0"
+  },
+  "allowScripts": {
+    "github:Zerror-Studios/zcom-storefront-kit#5f99c117793c3b361722110ebf050e5e3e00ee4c": true
   }
 }

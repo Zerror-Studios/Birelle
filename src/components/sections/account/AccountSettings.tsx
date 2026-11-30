@@ -2,14 +2,24 @@
 
 import { useState } from "react";
 import { isValidPhoneNumber } from "libphonenumber-js";
-import { Checkbox, PasswordField, PhoneField, TextField } from "@/components/ui/form";
+import { useAuth as useZcomAuth, useMyEmailPreferences, useMyWhatsAppPreferences } from "@zcom/storefront-kit/client";
+import { WHATSAPP_OPT_IN_LABEL, getErrorMessage } from "@zcom/storefront-kit/core";
+import { Checkbox, PhoneField, TextField } from "@/components/ui/form";
+import { toDialCode } from "@/lib/zcom/adapters";
+import {
+  EMAIL_CONFIRMATION_HINT,
+  EMAIL_CONSENT_LABEL,
+  EMAIL_NOTICE_VERSION,
+  WHATSAPP_NOTICE_VERSION,
+  consentErrorMessage,
+  savedMessage,
+  subscriptionCopy,
+} from "@/lib/consent";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import type { User } from "@/types";
 import Button from "@/components/ui/Button";
 import { AccountHeading, Panel } from "./ui";
-
-const MIN_PASSWORD = 8;
 
 // --- Personal details ---------------------------------------------------------
 
@@ -36,7 +46,6 @@ const DetailsForm = ({ user }: { user: User }) => {
     setErrors(found);
     if (Object.keys(found).length) return;
 
-    // TODO: send to the account API
     updateUser({ ...values, firstName: values.firstName.trim(), lastName: values.lastName.trim() });
     toast.success("Your details have been updated");
   };
@@ -84,104 +93,152 @@ const DetailsForm = ({ user }: { user: User }) => {
 
 // --- Password ---------------------------------------------------------------
 
-const EMPTY_PASSWORDS = { current: "", next: "", confirm: "" };
-
-const PasswordForm = () => {
+// The store has no in-account password change: like "Forgot your password?", it emails a reset link
+// (to /reset-password) to the sign-in address
+const PasswordPanel = ({ user }: { user: User }) => {
+  const zcomAuth = useZcomAuth();
   const toast = useToast();
-  const [values, setValues] = useState(EMPTY_PASSWORDS);
-  const [errors, setErrors] = useState<Partial<typeof EMPTY_PASSWORDS>>({});
-  const [formKey, setFormKey] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const set = (key: keyof typeof EMPTY_PASSWORDS) => (value: string) => {
-    setValues((v) => ({ ...v, [key]: value }));
-    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
-  };
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const found: typeof errors = {};
-    if (!values.current) found.current = "Enter your current password";
-    if (values.next.length < MIN_PASSWORD) found.next = `Use at least ${MIN_PASSWORD} characters`;
-    else if (values.next === values.current) found.next = "Choose a password you haven't used here";
-    if (values.confirm !== values.next) found.confirm = "Passwords do not match";
-    setErrors(found);
-    if (Object.keys(found).length) return;
-
-    // TODO: POST { current, next } to the auth API and show its error on failure
-    setValues(EMPTY_PASSWORDS);
-    setFormKey((k) => k + 1); // resets the show / hide toggles
-    toast.success("Your password has been changed");
+  const send = async () => {
+    setSending(true);
+    try {
+      await zcomAuth.requestPasswordReset(user.email);
+      setSent(true);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
     <Panel title="Password">
-      <form key={formKey} noValidate onSubmit={submit}>
-        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-          <PasswordField
-            label="Current password*"
-            autoComplete="current-password"
-            className="sm:col-span-2"
-            value={values.current}
-            onChange={set("current")}
-            error={errors.current}
-          />
-          <PasswordField
-            label="New password*"
-            autoComplete="new-password"
-            value={values.next}
-            onChange={set("next")}
-            error={errors.next}
-          />
-          <PasswordField
-            label="Confirm new password*"
-            autoComplete="new-password"
-            value={values.confirm}
-            onChange={set("confirm")}
-            error={errors.confirm}
-          />
-        </div>
-        <p className="mt-3 text-xs text-muted">At least {MIN_PASSWORD} characters.</p>
-        <Button type="submit" className="mt-8">
-          Update password
-        </Button>
-      </form>
+      <p className="max-w-lg text-sm leading-relaxed text-muted">
+        {sent
+          ? `We've emailed a link to ${user.email}. Open it to choose a new password; it works for 30 minutes.`
+          : `To change your password, we'll email a secure link to ${user.email}.`}
+      </p>
+      <Button onClick={send} disabled={sending} aria-busy={sending} className="mt-8">
+        {sent ? "Send the link again" : "Email me a reset link"}
+      </Button>
     </Panel>
   );
 };
 
-// --- Preferences ------------------------------------------------------------
+// --- Communication ------------------------------------------------------------
 
-const Preferences = ({ user }: { user: User }) => {
-  const { updateUser } = useAuth();
+// News and offers by email (kit 2.1.0): subscribing is pending until the shopper clicks the confirmation email
+const EmailBox = () => {
   const toast = useToast();
+  const email = useMyEmailPreferences({ noticeVersion: EMAIL_NOTICE_VERSION });
+  const subscription = email.preferences?.subscription;
+  const status = subscriptionCopy(subscription);
 
-  // Saved the moment they change
-  const toggle = (key: "marketingEmails" | "smsUpdates") => (checked: boolean) => {
-    updateUser({ [key]: checked });
-    toast.success("Preferences saved");
+  const change = async (marketing: boolean) => {
+    const next = await email.save(marketing);
+    if (next) toast.success(savedMessage(next.subscription));
   };
 
+  if (email.loading && !email.preferences) return <p className="text-sm text-muted">Loading your email preferences…</p>;
+  if (email.error) return <p className="text-sm text-danger">{consentErrorMessage(email.error)}</p>;
+
   return (
-    <Panel title="Communication">
-      <div className="flex flex-col gap-5">
-        <Checkbox
-          checked={user.marketingEmails}
-          onChange={toggle("marketingEmails")}
-          label={
-            <span className="text-sm">
-              Emails about new collections, events and offers
-            </span>
-          }
-        />
-        <Checkbox
-          checked={user.smsUpdates}
-          onChange={toggle("smsUpdates")}
-          label={<span className="text-sm">Text messages with order and delivery updates</span>}
-        />
-      </div>
-    </Panel>
+    <div>
+      <Checkbox
+        checked={subscription === "subscribed" || subscription === "pending"}
+        onChange={(checked) => void change(checked)}
+        label={<span className="text-sm">{EMAIL_CONSENT_LABEL}</span>}
+      />
+      <p className="mt-1.5 pl-[1.625rem] text-xs text-muted">{subscription === "unsubscribed" ? EMAIL_CONFIRMATION_HINT : status.description}</p>
+      {email.saveError && (
+        <p role="alert" className="mt-1.5 pl-[1.625rem] text-xs text-danger">
+          {consentErrorMessage(email.saveError, email.retryAfterMs)}
+        </p>
+      )}
+    </div>
   );
 };
+
+// Updates and offers on WhatsApp (kit 2.2.0): opting in sends a WhatsApp "Yes" message; pending until tapped.
+// The number is asked for the first time (prefilled with the account's).
+const WhatsAppBox = ({ user }: { user: User }) => {
+  const toast = useToast();
+  const whatsapp = useMyWhatsAppPreferences({ noticeVersion: WHATSAPP_NOTICE_VERSION });
+  const prefs = whatsapp.preferences;
+  const [asking, setAsking] = useState(false);
+  const [phoneCountry, setPhoneCountry] = useState(user.phoneCountry);
+  const [phone, setPhone] = useState(user.phone);
+
+  const optOut = async () => {
+    if (await whatsapp.save(false)) toast.success("Saved. You won't get WhatsApp updates any more.");
+  };
+  const optIn = async () => {
+    const next = await whatsapp.save(true, prefs?.phone && !asking ? null : `${toDialCode(phoneCountry)}${phone}`);
+    if (next) {
+      setAsking(false);
+      toast.success(next.pending ? "Check WhatsApp and tap Yes to confirm." : "Saved. You'll get updates on WhatsApp.");
+    }
+  };
+
+  if (whatsapp.loading && !prefs) return <p className="text-sm text-muted">Loading your WhatsApp preferences…</p>;
+  if (whatsapp.error) return <p className="text-sm text-danger">{consentErrorMessage(whatsapp.error)}</p>;
+
+  const on = !!prefs && (prefs.optedIn || prefs.pending);
+  return (
+    <div>
+      <Checkbox
+        checked={on || asking}
+        onChange={(checked) => {
+          if (!checked) {
+            setAsking(false);
+            if (on) void optOut();
+          } else if (prefs?.phone) void optIn();
+          else setAsking(true);
+        }}
+        label={<span className="text-sm">{WHATSAPP_OPT_IN_LABEL}</span>}
+      />
+      <p className="mt-1.5 pl-[1.625rem] text-xs text-muted">
+        {prefs?.pending
+          ? "Waiting for your Yes on WhatsApp."
+          : prefs?.optedIn
+            ? `On for ${prefs.phone ?? "your number"}.`
+            : "We only message the number you give us, and you can stop at any time."}
+      </p>
+      {asking && (
+        <div className="mt-4 flex animate-panel-in flex-col gap-4 pl-[1.625rem] sm:flex-row sm:items-end">
+          <PhoneField
+            label="WhatsApp number*"
+            className="flex-1"
+            country={phoneCountry}
+            value={phone}
+            onCountryChange={setPhoneCountry}
+            onChange={setPhone}
+          />
+          <Button onClick={optIn} disabled={whatsapp.saving} aria-busy={whatsapp.saving}>
+            Send confirmation
+          </Button>
+        </div>
+      )}
+      {whatsapp.saveError && (
+        <p role="alert" className="mt-1.5 pl-[1.625rem] text-xs text-danger">
+          {consentErrorMessage(whatsapp.saveError, whatsapp.retryAfterMs)}
+        </p>
+      )}
+    </div>
+  );
+};
+
+const Preferences = ({ user }: { user: User }) => (
+  <Panel title="Communication">
+    <div className="flex flex-col gap-6">
+      <EmailBox />
+      <WhatsAppBox user={user} />
+      <p className="text-xs text-muted">Emails about your orders always reach you.</p>
+    </div>
+  </Panel>
+);
 
 // --- Delete account -----------------------------------------------------------
 
@@ -228,7 +285,7 @@ const AccountSettings = () => {
       <AccountHeading title="Account Settings" description="Update your details, password and how we keep in touch." />
       <div className="mt-8 flex flex-col gap-4 md:mt-10 lg:gap-6">
         <DetailsForm user={user} />
-        <PasswordForm />
+        <PasswordPanel user={user} />
         <Preferences user={user} />
         <DeleteAccount />
       </div>

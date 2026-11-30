@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { RiCloseLine } from "@remixicon/react";
 import Button from "@/components/ui/Button";
 import { isValidPhoneNumber, type CountryCode } from "libphonenumber-js";
-import { PasswordField, PhoneField, TextField } from "@/components/ui/form";
+import { Checkbox, PasswordField, PhoneField, TextField } from "@/components/ui/form";
+import { EMAIL_CONFIRMATION_HINT, EMAIL_CONSENT_LABEL } from "@/lib/consent";
 import { siteConfig } from "@/config/site";
 import { useToast } from "@/components/providers/ToastProvider";
 import { useAuth, type AuthMode } from "@/components/providers/AuthProvider";
-import { useAuth as useZcomAuth } from "@zcom/storefront-kit/client";
+import { useAuth as useZcomAuth, useCodeSignIn } from "@zcom/storefront-kit/client";
+import { getErrorMessage } from "@zcom/storefront-kit/core";
 
 const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
@@ -68,7 +70,81 @@ const SubmitButton = ({ pending, children }: { pending: boolean; children: React
   </Button>
 );
 
+// Email → 6-digit code → signed in (kit useCodeSignIn, backend PRD-041). The only way in for a shopper whose
+// account came from a guest checkout (it has no password); the guest bag is merged on sign-in.
+const CODE_MESSAGES: Record<string, string> = {
+  INVALID_LOGIN_CODE: "That code is wrong or has expired. Ask for a new one.",
+  RATE_LIMITED: "A code was sent a moment ago. Check your inbox.",
+};
+
+const CodeLoginForm = ({ onPassword }: { onPassword: () => void }) => {
+  const code = useCodeSignIn();
+  const { finishSignIn } = useAuth();
+  const toast = useToast();
+  const [email, setEmail] = useState("");
+  const [digits, setDigits] = useState("");
+  const errorText = code.error ? (CODE_MESSAGES[code.error] ?? getErrorMessage({ graphQLErrors: [{ extensions: { reason: code.error } }] })) : undefined;
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (code.step === "email") {
+      if (EMAIL_RE.test(email.trim())) await code.requestCode(email);
+      return;
+    }
+    if (await code.verifyCode(digits)) {
+      const result = await finishSignIn();
+      if (result.ok) toast.success(`Welcome back, ${result.user.firstName || "to Birelle"}`);
+      else toast.error(result.error);
+    }
+  };
+
+  return (
+    <form noValidate onSubmit={onSubmit} className="animate-panel-in">
+      <h3 className="secondary-font text-lg text-ink">Sign in with an email code</h3>
+      <div className="mt-6 flex flex-col gap-6">
+        {code.step === "email" ? (
+          <TextField label="Email*" type="email" autoComplete="email" value={email} onChange={setEmail} error={errorText} />
+        ) : (
+          <div>
+            <p className="text-sm text-muted">We sent a 6-digit code to {code.maskedEmail}. It works for 10 minutes.</p>
+            <TextField
+              label="Code*"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              className="mt-4"
+              value={digits}
+              onChange={(v) => setDigits(v.replace(/\D/g, "").slice(0, 6))}
+              error={errorText}
+            />
+            <div className="mt-3 flex gap-4 text-xs">
+              <button
+                type="button"
+                disabled={code.resendIn > 0 || code.busy}
+                onClick={() => void code.requestCode()}
+                className="text-ink underline underline-offset-4 transition-opacity hover:opacity-60 disabled:no-underline disabled:opacity-50"
+              >
+                {code.resendIn > 0 ? `Send a new code in ${code.resendIn}s` : "Send a new code"}
+              </button>
+              <button type="button" onClick={code.reset} className="text-ink underline underline-offset-4 transition-opacity hover:opacity-60">
+                Use a different email
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      <SubmitButton pending={code.busy}>{code.step === "email" ? "Email me a code" : "Sign in"}</SubmitButton>
+      <p className="mt-6 text-center text-sm text-ink">
+        <button type="button" onClick={onPassword} className="underline underline-offset-4 transition-opacity hover:opacity-60">
+          Sign in with your password instead
+        </button>
+      </p>
+    </form>
+  );
+};
+
 const LoginForm = ({ onSwitch }: { onSwitch: () => void }) => {
+  const [withCode, setWithCode] = useState(false);
   const [values, setValues] = useState(EMPTY_LOGIN);
   const [errors, setErrors] = useState<Errors<LoginValues>>({});
   const [pending, setPending] = useState(false);
@@ -80,6 +156,8 @@ const LoginForm = ({ onSwitch }: { onSwitch: () => void }) => {
     setValues((v) => ({ ...v, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   };
+
+  if (withCode) return <CodeLoginForm onPassword={() => setWithCode(false)} />;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,6 +221,11 @@ const LoginForm = ({ onSwitch }: { onSwitch: () => void }) => {
       <SubmitButton pending={pending}>Sign in</SubmitButton>
 
       <p className="mt-6 text-center text-sm text-ink">
+        <button type="button" onClick={() => setWithCode(true)} className="underline underline-offset-4 transition-opacity hover:opacity-60">
+          Sign in with an email code instead
+        </button>
+      </p>
+      <p className="mt-3 text-center text-sm text-ink">
         New to Birelle?{" "}
         <button type="button" onClick={onSwitch} className="underline underline-offset-4 transition-opacity hover:opacity-60">
           Create an account
@@ -156,6 +239,7 @@ const SignupForm = ({ onSwitch }: { onSwitch: () => void }) => {
   const [values, setValues] = useState(EMPTY_SIGNUP);
   const [errors, setErrors] = useState<Errors<SignupValues>>({});
   const [pending, setPending] = useState(false);
+  const [acceptsMarketing, setAcceptsMarketing] = useState(false);
   const toast = useToast();
   const { signUp } = useAuth();
 
@@ -182,6 +266,7 @@ const SignupForm = ({ onSwitch }: { onSwitch: () => void }) => {
         phoneCountry: values.contactCountry,
         phone: values.contact,
         password: values.password,
+        acceptsMarketing,
       });
       if (result.ok) toast.success(`Welcome to Birelle, ${result.user.firstName}`);
       else toast.error(result.error);
@@ -247,6 +332,8 @@ const SignupForm = ({ onSwitch }: { onSwitch: () => void }) => {
         />
       </div>
       <p className="mt-3 text-xs text-muted">At least {MIN_PASSWORD} characters.</p>
+      <Checkbox label={EMAIL_CONSENT_LABEL} checked={acceptsMarketing} onChange={setAcceptsMarketing} className="mt-6" />
+      {acceptsMarketing && <p className="mt-1.5 pl-[1.625rem] text-xs text-muted">{EMAIL_CONFIRMATION_HINT}</p>}
 
       <SubmitButton pending={pending}>Create account</SubmitButton>
 

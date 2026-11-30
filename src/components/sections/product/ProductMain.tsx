@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { useAdsTracking, useAnalytics, useRecordProductView } from "@zcom/storefront-kit/client";
+import ProductNotifyMe from "./ProductNotifyMe";
 import { RiArrowLeftSLine, RiCheckLine, RiHeartFill, RiHeartLine, RiShareForwardLine } from "@remixicon/react";
 import { formatPrice, getColours, getSizes, swatchFor } from "@/data/products";
 import { ONE_SIZE, isSizeAvailable } from "@/lib/zcom/adapters";
@@ -48,6 +50,21 @@ const details = [
 ];
 
 const ProductMain = ({ product }: { product: Product }) => {
+  // Browse-abandonment signal (kit 2.1.0): the kit decides who and when (signed in, consented, once per session)
+  useRecordProductView(product.zcom?.productId ?? null);
+  // GA4 view_item and Meta / Google Ads ViewContent, once per product (each sent only with its consent)
+  const analytics = useAnalytics();
+  const ads = useAdsTracking();
+  const viewedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const ref = product.zcom;
+    if (!ref || viewedRef.current === ref.productId) return;
+    viewedRef.current = ref.productId;
+    const first = ref.variants[0];
+    const variant = { _id: first?.id ?? null, sku: null, title: null, optionValues: null, price: product.price, compareAtPrice: null, status: null, availability: null, availableQuantity: null };
+    analytics.viewItem({ _id: ref.productId, name: product.title, variants: [variant], productOptions: [] }, variant);
+    ads.trackViewContent({ id: first?.id ?? ref.productId, quantity: 1, price: product.price });
+  }, [product, analytics, ads]);
   const { add } = useCart();
   const toast = useToast();
   const sizes = getSizes(product);
@@ -198,6 +215,12 @@ const ProductMain = ({ product }: { product: Product }) => {
             >
               {needsSize ? "Please select a size" : ""}
             </p>
+            <ProductNotifyMe
+              key={colour}
+              product={product}
+              colour={colour}
+              soldOutSizes={sizes.filter((s) => !isSizeAvailable(product, s, colour))}
+            />
 
             {/* Add to cart + wishlist */}
             <div className="pdp-reveal mt-3 flex w-full gap-2">

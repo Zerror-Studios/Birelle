@@ -10,7 +10,9 @@ import AccountDrawer from "@/components/layout/AccountDrawer";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import Loader from "@/components/layout/Loader";
 import { LoaderProvider } from "@/components/providers/LoaderProvider";
-import { ToastProvider } from "@/components/providers/ToastProvider";
+import { ToastProvider, useToast } from "@/components/providers/ToastProvider";
+import ConsentBanner from "@/components/layout/ConsentBanner";
+import SignupPopup from "@/components/signup/SignupPopup";
 import { usePathname } from "next/navigation";
 import { ZcomProvider, ZcomTags } from "@zcom/storefront-kit/client";
 import { CatalogProvider, type CatalogCategory } from "@/components/providers/CatalogProvider";
@@ -23,6 +25,16 @@ import gsap from "gsap";
 import ScrollTrigger from "gsap/dist/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+
+// Inside the toast provider, so a suspended or unknown store can say so (kit README §4)
+const StoreProvider = ({ children }: { children: React.ReactNode }) => {
+  const toast = useToast();
+  return (
+    <ZcomProvider config={zcomConfig} onStoreUnavailable={() => toast.error("This store isn't available right now.")}>
+      {children}
+    </ZcomProvider>
+  );
+};
 
 type SiteLayoutProps = {
   children: React.ReactNode;
@@ -89,9 +101,9 @@ export default function SiteLayout({ children, products, categories, looks }: Si
     <LenisScroll>
       <LoaderProvider>
       <ToastProvider>
-      <ZcomProvider config={zcomConfig}>
+      <StoreProvider>
       {/* GA4, GTM, Meta Pixel and Google Ads from the store's settings, each once its consent is given */}
-      <ZcomTags />
+      <ZcomTags fallback={{ gtmId: process.env.NEXT_PUBLIC_GTM_ID }} />
       <CatalogProvider products={products} categories={categories} looks={looks}>
       <AuthProvider>
       <CartProvider>
@@ -102,11 +114,13 @@ export default function SiteLayout({ children, products, categories, looks }: Si
           <CartDrawer />
           <AccountDrawer />
           <Loader />
+          <ConsentBanner />
+          <SignupPopup />
         </WishlistProvider>
       </CartProvider>
       </AuthProvider>
       </CatalogProvider>
-      </ZcomProvider>
+      </StoreProvider>
       </ToastProvider>
       </LoaderProvider>
     </LenisScroll>

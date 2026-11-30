@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { openConsentPreferences } from "@zcom/storefront-kit/core";
+import FooterSignup from "@/components/signup/FooterSignup";
 import { siteConfig } from "@/config/site";
 import { business } from "@/lib/business";
 import RichText from "@/components/ui/RichText";
@@ -83,6 +87,17 @@ const Footer = () => {
             </nav>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={openConsentPreferences}
+          className="mt-8 text-sm transition-opacity hover:opacity-60"
+        >
+          <span className="link-line">Cookie preferences</span>
+        </button>
+
+        {/* The store's own sign-up form, once the merchant makes one */}
+        <FooterSignup className="mt-10 max-w-[24rem]" />
 
         {/* Legal line + studio credit */}
         <div className="mt-12 space-y-1.5 text-sm  ">

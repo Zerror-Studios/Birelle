@@ -5,11 +5,12 @@ import Link from "next/link";
 import {
   useAdsTracking,
   useCheckout,
-  useNewsletter,
+  useMyEmailPreferences,
   useOrderConfirmation,
   useStoreCheckoutOptions,
 } from "@zcom/storefront-kit/client";
-import { getErrorMessage, orderStatusPath } from "@zcom/storefront-kit/core";
+import { WHATSAPP_ORDER_UPDATES_LABEL, getErrorMessage, orderStatusPath } from "@zcom/storefront-kit/core";
+import { EMAIL_CONFIRMATION_HINT, EMAIL_CONSENT_LABEL, EMAIL_NOTICE_VERSION, WHATSAPP_HINT } from "@/lib/consent";
 import { useToast } from "@/components/providers/ToastProvider";
 import { toDialCode } from "@/lib/zcom/adapters";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
@@ -100,7 +101,9 @@ const Checkout = () => {
   const { defaultAddress, save: saveAddress } = useAddresses();
   const { orders, add: refreshOrders } = useOrders();
   const toast = useToast();
-  const newsletterSignup = useNewsletter();
+  // A signed-in shopper's news box goes to their account's email consent (double opt-in); a guest's rides
+  // on the order (contact.acceptsMarketing)
+  const emailPreferences = useMyEmailPreferences({ noticeVersion: EMAIL_NOTICE_VERSION });
   const checkout = useCheckout({
     prefill: user ? { name: `${user.firstName} ${user.lastName}`.trim(), email: user.email } : undefined,
     themeColor: "#1f2a1f",
@@ -112,7 +115,9 @@ const Checkout = () => {
   const [values, setValues] = useState<Values>(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const [payment, setPayment] = useState("online");
-  const [newsletter, setNewsletter] = useState(true);
+  // Both boxes start unticked: only the shopper may tick them (kit 2.1.0 / 2.2.0)
+  const [newsletter, setNewsletter] = useState(false);
+  const [whatsappUpdates, setWhatsappUpdates] = useState(false);
   const [saveInfo, setSaveInfo] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   // Set once an order is placed (or when coming back from a redirect payment app with ?order=)
@@ -206,7 +211,7 @@ const Checkout = () => {
       pincode: values.postalCode.trim(),
     };
 
-    if (newsletter) void newsletterSignup.subscribe(values.email, values.name);
+    if (newsletter && user) void emailPreferences.save(true);
     if (saveInfo && user) {
       saveAddress({
         label: "",
@@ -232,7 +237,7 @@ const Checkout = () => {
       subtotal,
     );
     const session = user
-      ? await checkout.start({ cartId, lines: items, email: values.email.trim(), shippingAddress })
+      ? await checkout.start({ cartId, lines: items, email: values.email.trim(), shippingAddress, whatsappUpdates })
       : await checkout.startGuest({
           cartId,
           lines: items,
@@ -244,6 +249,7 @@ const Checkout = () => {
             acceptsMarketing: newsletter,
           },
           shippingAddress,
+          whatsappUpdates,
         });
     if (!session) return;
 
@@ -363,7 +369,12 @@ const Checkout = () => {
                 <span id="checkout-contact">Contact</span>
               </SectionTitle>
               <TextField label="Email" type="email" autoComplete="email" className="mt-2" {...field("email")} />
-              <Checkbox label="Email me with news and offers" checked={newsletter} onChange={setNewsletter} className="mt-4" />
+              {!(user && emailPreferences.preferences?.subscription === "subscribed") && (
+                <>
+                  <Checkbox label={EMAIL_CONSENT_LABEL} checked={newsletter} onChange={setNewsletter} className="mt-4" />
+                  {newsletter && <p className="mt-1.5 pl-[1.625rem] text-xs text-muted">{EMAIL_CONFIRMATION_HINT}</p>}
+                </>
+              )}
             </section>
 
             {/* Shipping */}
@@ -393,6 +404,9 @@ const Checkout = () => {
                 <TextField label="Postal code" autoComplete="postal-code" {...field("postalCode")} />
                 <TextField label="Phone" type="tel" autoComplete="tel" {...field("phone")} />
               </div>
+              {/* Backend PRD-051 FR-7: this order's WhatsApp updates go to the phone above only with this box */}
+              <Checkbox label={WHATSAPP_ORDER_UPDATES_LABEL} checked={whatsappUpdates} onChange={setWhatsappUpdates} className="mt-4" />
+              {whatsappUpdates && <p className="mt-1.5 pl-[1.625rem] text-xs text-muted">{WHATSAPP_HINT}</p>}
               {/* Saved to the account's addresses, so only offered when signed in */}
               {user && (
                 <Checkbox label="Save this information for next time" checked={saveInfo} onChange={setSaveInfo} className="mt-4" />
