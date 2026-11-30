@@ -42,4 +42,4 @@ None yet (`adr/_TEMPLATE.md`).
 
 ## Changelog
 
-[2026-11](changelog/2026-11.md)
+[2026-12](changelog/2026-12.md) · [2026-11](changelog/2026-11.md)

@@ -31,11 +31,11 @@ const BackInStockConfirm = () => {
     );
   }
   return state === "done" ? (
-    <NoticePage eyebrow="Notify me" title="You're all set" action={{ href: "/shop", label: "Keep shopping" }}>
+    <NoticePage eyebrow="Notify me" title="You're all set" action={{ href: "/collections/all", label: "Keep shopping" }}>
       <p>We&apos;ll email you as soon as the pieces you asked about are back in stock.</p>
     </NoticePage>
   ) : (
-    <NoticePage eyebrow="Notify me" title="Link expired" action={{ href: "/shop", label: "Back to the shop" }}>
+    <NoticePage eyebrow="Notify me" title="Link expired" action={{ href: "/collections/all", label: "Back to the shop" }}>
       <p>This link has expired, was already used or was replaced by a newer one.</p>
     </NoticePage>
   );

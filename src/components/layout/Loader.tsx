@@ -21,7 +21,7 @@ const Loader = () => {
   // Only the home page has the film, so only it asks how to enter; other pages let themselves in
   const [asksSound] = useState(pathname === "/");
   // Product pages open straight onto the piece (shared links, payment-gateway review): no loader at all
-  const [skips] = useState(pathname.startsWith("/shop/"));
+  const [skips] = useState(pathname.startsWith("/products/"));
   const [isDone, setIsDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const cycleRef = useRef<gsap.core.Timeline | null>(null);

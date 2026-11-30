@@ -12,7 +12,7 @@ const EmailConfirm = () => {
   const working = state === "working";
 
   return (
-    <NoticePage eyebrow="Emails" title={copy.title} action={working ? undefined : { href: "/shop", label: "Back to the shop" }}>
+    <NoticePage eyebrow="Emails" title={copy.title} action={working ? undefined : { href: "/collections/all", label: "Back to the shop" }}>
       <div aria-live="polite" aria-busy={working}>
         <p>{copy.body}</p>
         {copy.canRetry && (

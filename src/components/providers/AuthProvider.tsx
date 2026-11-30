@@ -30,6 +30,8 @@ type OpenLoginOptions = {
   next?: string | null;
   /** Runs after a successful sign in, e.g. finishing the "save to wishlist" that asked for it */
   onSuccess?: () => void;
+  /** Prefills the sign-in email, e.g. from an account invite link (/account/login?email=…) */
+  email?: string;
 };
 
 type AuthContextValue = {
@@ -40,6 +42,8 @@ type AuthContextValue = {
   /** Bumps on every open, so the forms start fresh */
   openCount: number;
   loginMode: AuthMode;
+  /** The email the sign-in form starts with (openLogin's `email`), else "" */
+  loginEmail: string;
   setLoginMode: (mode: AuthMode) => void;
   openLogin: (options?: OpenLoginOptions) => void;
   closeLogin: () => void;
@@ -77,11 +81,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [loginMode, setLoginMode] = useState<AuthMode>("login");
   const [openCount, setOpenCount] = useState(0);
+  const [loginEmail, setLoginEmail] = useState("");
   const pending = useRef<Pick<OpenLoginOptions, "next" | "onSuccess">>({});
   const signingOut = useRef(false);
 
-  const openLogin = useCallback(({ mode = "login", next = "/account", onSuccess }: OpenLoginOptions = {}) => {
+  const openLogin = useCallback(({ mode = "login", next = "/account", onSuccess, email = "" }: OpenLoginOptions = {}) => {
     pending.current = { next, onSuccess };
+    setLoginEmail(email);
     setLoginMode(mode);
     setOpenCount((n) => n + 1);
     setIsLoginOpen(true);
@@ -165,7 +171,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // The store can't delete accounts from the website yet — the team handles it on request
   const deleteAccount = useCallback(() => {
     toast.info("To delete your account, please contact us and we'll take care of it.");
-    router.push("/contact");
+    router.push("/pages/contact");
   }, [router, toast]);
 
   const isSigningOut = useCallback(() => signingOut.current, []);
@@ -186,6 +192,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       isLoginOpen,
       openCount,
       loginMode,
+      loginEmail,
       setLoginMode,
       openLogin,
       closeLogin,
@@ -198,7 +205,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       isSigningOut,
       requireAuth,
     }),
-    [user, isReady, isLoginOpen, openCount, loginMode, openLogin, closeLogin, signIn, signUp, complete, updateUser, signOut, deleteAccount, isSigningOut, requireAuth],
+    [user, isReady, isLoginOpen, openCount, loginMode, loginEmail, openLogin, closeLogin, signIn, signUp, complete, updateUser, signOut, deleteAccount, isSigningOut, requireAuth],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

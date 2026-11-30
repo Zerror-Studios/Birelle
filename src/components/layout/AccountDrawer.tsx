@@ -144,12 +144,13 @@ const CodeLoginForm = ({ onPassword }: { onPassword: () => void }) => {
 };
 
 const LoginForm = ({ onSwitch }: { onSwitch: () => void }) => {
+  const { signIn, loginEmail } = useAuth();
   const [withCode, setWithCode] = useState(false);
-  const [values, setValues] = useState(EMPTY_LOGIN);
+  // An invite link (/account/login?email=…) opens the drawer with the address filled in
+  const [values, setValues] = useState<LoginValues>({ ...EMPTY_LOGIN, email: loginEmail });
   const [errors, setErrors] = useState<Errors<LoginValues>>({});
   const [pending, setPending] = useState(false);
   const toast = useToast();
-  const { signIn } = useAuth();
   const zcomAuth = useZcomAuth();
 
   const set = (key: keyof LoginValues) => (value: string) => {

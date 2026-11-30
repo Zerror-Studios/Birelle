@@ -33,7 +33,7 @@ const ProductPage = async ({ params }: Params) => {
         data={[
           productSchema(product),
           breadcrumbSchema([
-            { name: "Shop", path: "/shop" },
+            { name: "Shop", path: "/collections/all" },
             { name: product.title, path: product.href },
           ]),
         ]}

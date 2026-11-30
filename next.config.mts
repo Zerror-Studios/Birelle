@@ -16,11 +16,26 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "media.zerrorstudios.com" }],
   },
-  // The wishlist moved into the account dashboard (which asks for sign-in); the cookie wording into the Privacy Policy
+  // Shopify's paths (backend PRD-053, owner 2026-12-01): every page lives at its Shopify path, so only aliases
+  // remain here. Birelle is pre-launch, so its own old paths (/shop, /about, /terms…) get no redirects.
   async redirects() {
     return [
+      // The bag is a drawer, never a page: links to /cart (abandoned-checkout email, WhatsApp, automations)
+      // open it over the home page
+      { source: "/cart", destination: "/?cart=open", permanent: false },
+      // The wishlist moved into the account dashboard (which asks for sign-in); the cookie wording into the Privacy Policy
       { source: "/wishlist", destination: "/account/wishlist", permanent: true },
-      { source: "/cookie-policy", destination: "/privacy-policy#cookies", permanent: true },
+      { source: "/cookie-policy", destination: "/policies/privacy-policy#cookies", permanent: true },
+      // No category pages: every collection (the dashboard and backend link them) shows all products
+      { source: "/collections", destination: "/collections/all", permanent: true },
+      // Any one segment except "all" (path-to-regexp takes no lookahead, so the pattern spells it out)
+      {
+        source: "/collections/:slug([^/]{1,2}|[^a/][^/]*|a[^l/][^/]*|al[^l/][^/]*|all[^/]+)",
+        destination: "/collections/all",
+        permanent: true,
+      },
+      // Shopify's product-in-collection alias
+      { source: "/collections/:collection/products/:slug", destination: "/products/:slug", permanent: true },
     ];
   },
   async headers() {

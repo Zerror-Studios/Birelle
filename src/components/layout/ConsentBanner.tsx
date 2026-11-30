@@ -60,7 +60,7 @@ const ConsentBanner = () => {
       <p className="mt-2 text-xs leading-relaxed text-muted">
         We use cookies to understand how the site is used and to measure our ads. Necessary cookies (your bag,
         sign-in) are always on. See our{" "}
-        <Link href="/privacy-policy#cookies" className="text-ink underline underline-offset-2">
+        <Link href="/policies/privacy-policy#cookies" className="text-ink underline underline-offset-2">
           Privacy Policy
         </Link>
         .

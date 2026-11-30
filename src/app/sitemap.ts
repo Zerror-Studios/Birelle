@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = siteRoutes.map((route) => ({
     url: absoluteUrl(route.path),
     lastModified,
-    changeFrequency: route.path === "/" || route.path === "/shop" ? "weekly" : "monthly",
+    changeFrequency: route.path === "/" || route.path === "/collections/all" ? "weekly" : "monthly",
     priority: route.priority,
   }));
 

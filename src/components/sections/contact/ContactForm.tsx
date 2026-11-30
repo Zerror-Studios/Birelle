@@ -218,7 +218,7 @@ const ContactForm = () => {
         </Button>
         <p className="text-xs leading-relaxed text-muted">
           We only use your details to reply. See our{" "}
-          <Link href="/privacy-policy" className="text-ink underline underline-offset-2 hover:opacity-60">
+          <Link href="/policies/privacy-policy" className="text-ink underline underline-offset-2 hover:opacity-60">
             Privacy Policy
           </Link>
           .

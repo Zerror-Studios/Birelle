@@ -243,7 +243,7 @@ const HomeCuratedCarousel = ({ products }: { products: Product[] }) => {
     <section id="home-curated" className="home-curated section overflow-hidden bg-white">
       <div className="home-curated__head container flex items-baseline justify-between">
         <h2 className=" uppercase text-deep">Curated Selection</h2>
-        <Button href="/shop">View All</Button>
+        <Button href="/collections/all">View All</Button>
       </div>
 
       {/* Vertical swipes still scroll the page; horizontal ones drag the track */}

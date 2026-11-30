@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useAdsTracking, useAnalytics, useCart as useZcomCart } from "@zcom/storefront-kit/client";
 import { getErrorMessage } from "@zcom/storefront-kit/core";
 import type { CartLine as ZcomCartLine } from "@zcom/storefront-kit/client";
@@ -45,7 +45,7 @@ const fallbackProduct = (l: ZcomCartLine): Product => ({
   title: l.name ?? "Product",
   category: "",
   price: l.finalPrice ?? l.price ?? 0,
-  href: "/shop",
+  href: "/collections/all",
   image: l.asset?.path ?? "/og.png",
   featured: l.asset?.path ?? "/og.png",
   colour: "",
@@ -62,6 +62,17 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
+
+  // `/?cart=open` (where /cart sends shoppers): the bag is a drawer, so it opens here and the
+  // parameter leaves the address bar
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("cart") !== "open") return;
+    url.searchParams.delete("cart");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- opened once from the link
+    setIsOpen(true);
+  }, []);
 
   const fail = useCallback((error: unknown) => toast.error(getErrorMessage(error)), [toast]);
 

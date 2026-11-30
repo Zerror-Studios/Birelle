@@ -15,8 +15,9 @@ import SignupFormBody from "./SignupFormBody";
 const pageTypeOf = (pathname: string) => {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return "HOME";
-  const [first, second] = path.slice(1).split("/");
-  if (first === "shop") return second ? "PRODUCT" : "COLLECTION";
+  const [first] = path.slice(1).split("/");
+  if (first === "products") return "PRODUCT";
+  if (first === "collections") return "COLLECTION";
   if (first === "checkout") return "CHECKOUT";
   if (first === "account") return "ACCOUNT";
   if (first === "orders" || first === "pay") return "ORDER";

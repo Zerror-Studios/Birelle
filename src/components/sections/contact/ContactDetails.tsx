@@ -25,9 +25,9 @@ const details = [
 
 const helpLinks = [
   { label: "Track an order", href: "/account/orders" },
-  { label: "Shipping & delivery", href: "/shipping-policy" },
-  { label: "Refund & cancellation", href: "/refund-policy" },
-  { label: "FAQ", href: "/faq" },
+  { label: "Shipping & delivery", href: "/policies/shipping-policy" },
+  { label: "Refund & cancellation", href: "/policies/refund-policy" },
+  { label: "FAQ", href: "/pages/faq" },
 ];
 
 const ContactDetails = () => (

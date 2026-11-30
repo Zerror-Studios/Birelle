@@ -30,3 +30,8 @@ Scope: Birelle against the kit's `/integrate-zcom` checklist (`skill/integrate-z
 | K-24 | `NEXT_PUBLIC_SITE_URL` fallback | `config/site.ts` falls back to `birelle.vercel.app` | Open: set the env on Amplify; change the fallback once the domain is known |
 | K-25 | Store documents (1.3.0) | The store has no GraphQL documents of its own | No change needed |
 | K-26 | Pre-launch gate | Password in source (`lib/site-access.ts`), private repo | Open: remove the gate at launch |
+| K-27 | Unknown product URL | `/shop/<unknown>` shows the not-found page (noindex) but answers **200**: the root `app/loading.tsx` starts streaming before `shop/[slug]/layout.tsx` calls `notFound()` | **Fixed 2026-11-30**: the home page and its skeleton moved into the `(home)` route group (other pages no longer show the home skeleton while they load); product pages are now `/products/<slug>` |
+
+## Verification against the production gateway (2026-11-30)
+
+`.env` pointed at `https://api.zerrorstudios.com/v1/graphql` (store `birelle.in`, 19 published products, 15 lookbooks). `npm run build`: all 39 routes generated. `npm run start` + curl behind the pre-launch cookie: home, shop, a product, lookbooks, about, contact, FAQ, checkout, account, the three legal pages, `/unsubscribe`, `/email/confirm`, `/email/preferences`, `/delivery/update`, `/back-in-stock/confirm`, `/review`, `/reset-password`, `sitemap.xml` (45 URLs), `robots.txt` all 200; token pages `noindex, nofollow`; product page has its title and JSON-LD; the cookie banner is in the server HTML; `/.well-known/zcom-store` 400 without a nonce, 200 with one (as the kit intends). Read-only: no account, order or message was created. Not done: a browser run (sign-in, checkout, payment).

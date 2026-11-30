@@ -18,7 +18,7 @@ const CheckoutStart = () => {
 
   if (state.status === "error") {
     return (
-      <NoticePage eyebrow="Checkout" title="That link didn't work" action={{ href: "/shop", label: "Shop the collection" }}>
+      <NoticePage eyebrow="Checkout" title="That link didn't work" action={{ href: "/collections/all", label: "Shop the collection" }}>
         <p>{getErrorMessage(state.error)}</p>
       </NoticePage>
     );

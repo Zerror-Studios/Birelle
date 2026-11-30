@@ -10,17 +10,17 @@ const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 // The site's main pages
 const menu = [
   { label: "Home", href: "/" },
-  { label: "Shop All", href: "/shop" },
+  { label: "Shop All", href: "/collections/all" },
   { label: "Lookbook", href: "/lookbook" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "About", href: "/pages/about" },
+  { label: "Contact", href: "/pages/contact" },
 ];
 
 // Account links ask signed-out visitors to sign in first
 const secondary = [
   { label: "Wishlist", href: "/account/wishlist", auth: true },
   { label: "My Account", href: "/account", auth: true },
-  { label: "Help & FAQ", href: "/faq", auth: false },
+  { label: "Help & FAQ", href: "/pages/faq", auth: false },
 ];
 
 type Props = { isOpen: boolean; onClose: () => void };

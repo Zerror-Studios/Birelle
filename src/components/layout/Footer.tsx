@@ -11,25 +11,25 @@ const columns = [
   {
     title: "Company",
     links: [
-      { label: "Who We Are", href: "/about" },
+      { label: "Who We Are", href: "/pages/about" },
       { label: "Lookbook", href: "/lookbook" },
     ],
   },
   {
     title: "Support",
     links: [
-      { label: "FAQ", href: "/faq" },
+      { label: "FAQ", href: "/pages/faq" },
       { label: "Your account", href: "/account" },
-      { label: "Contact", href: "/contact" },
+      { label: "Contact", href: "/pages/contact" },
     ],
   },
   {
     title: "Legal",
     links: [
-      { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Terms and Conditions", href: "/terms" },
-      { label: "Shipping & Delivery", href: "/shipping-policy" },
-      { label: "Refund & Cancellation", href: "/refund-policy" },
+      { label: "Privacy Policy", href: "/policies/privacy-policy" },
+      { label: "Terms and Conditions", href: "/policies/terms-of-service" },
+      { label: "Shipping & Delivery", href: "/policies/shipping-policy" },
+      { label: "Refund & Cancellation", href: "/policies/refund-policy" },
     ],
   },
 ];

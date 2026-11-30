@@ -43,7 +43,7 @@ const LookbookDetail = ({ look }: { look: Look }) => {
               {p}
             </p>
           ))}
-          <Button href="/shop" className="mt-8">
+          <Button href="/collections/all" className="mt-8">
             Shop now
           </Button>
         </header>
@@ -81,7 +81,7 @@ const LookbookDetail = ({ look }: { look: Look }) => {
         </div>
 
         <div className="center mt-stack">
-          <Button href="/shop">Shop the collection</Button>
+          <Button href="/collections/all">Shop the collection</Button>
         </div>
       </div>
     </section>

@@ -31,7 +31,7 @@ export const siteConfig = {
     "Collection 2026",
     "luxury menswear",
   ],
-  // Support details: /contact, the policy pages and the Organization structured data
+  // Support details: /pages/contact, the policy pages and the Organization structured data
   contact: {
     phone: "", // international format, e.g. "+91 22 0000 0000"
     email: "",
@@ -88,7 +88,7 @@ export const siteRoutes: SiteRoute[] = [
     priority: 1,
   },
   {
-    path: "/shop",
+    path: "/collections/all",
     label: "All Products",
     title: "Shop All — Tees, Trousers, Joggers & Shorts",
     description:
@@ -112,7 +112,7 @@ export const siteRoutes: SiteRoute[] = [
     priority: 0.7,
   },
   {
-    path: "/contact",
+    path: "/pages/contact",
     label: "Contact",
     title: "Contact Us",
     description:
@@ -120,7 +120,7 @@ export const siteRoutes: SiteRoute[] = [
     priority: 0.5,
   },
   {
-    path: "/faq",
+    path: "/pages/faq",
     label: "FAQ",
     title: "FAQ — Orders, Delivery, Returns & Sizing",
     description:
@@ -128,35 +128,35 @@ export const siteRoutes: SiteRoute[] = [
     priority: 0.5,
   },
   {
-    path: "/privacy-policy",
+    path: "/policies/privacy-policy",
     label: "Privacy Policy",
     title: "Privacy Policy",
     description: "What personal information Birelle collects, how we use it, the cookies we use and how you can control your data.",
     priority: 0.2,
   },
   {
-    path: "/terms",
+    path: "/policies/terms-of-service",
     label: "Terms and Conditions",
     title: "Terms and Conditions",
     description: "The terms that apply to using the Birelle website and buying from it: products, prices, orders, payment and liability.",
     priority: 0.2,
   },
   {
-    path: "/shipping-policy",
+    path: "/policies/shipping-policy",
     label: "Shipping and Delivery Policy",
     title: "Shipping and Delivery Policy",
     description: "Where Birelle delivers, how long orders take to arrive, shipping charges, tracking and delivery issues.",
     priority: 0.2,
   },
   {
-    path: "/refund-policy",
+    path: "/policies/refund-policy",
     label: "Returns, Refund and Cancellation Policy",
     title: "Returns, Refund and Cancellation Policy",
     description: "How to cancel a Birelle order, exchange or return a piece, and when and how refunds are paid.",
     priority: 0.2,
   },
   {
-    path: "/about",
+    path: "/pages/about",
     label: "About",
     title: "About Birelle",
     description:

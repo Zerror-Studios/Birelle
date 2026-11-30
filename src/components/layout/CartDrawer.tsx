@@ -244,7 +244,7 @@ const CartDrawer = () => {
           {lines.length === 0 ? (
             <div className="flex flex-col items-center py-16 text-center">
               <p className="primary-font text-xl text-deep">Your cart is empty</p>
-              <Button href="/shop" className="mt-6">
+              <Button href="/collections/all" className="mt-6">
                 Shop the collection
               </Button>
             </div>

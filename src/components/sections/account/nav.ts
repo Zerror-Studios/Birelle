@@ -7,6 +7,9 @@ import {
   type RemixiconComponentType,
 } from "@remixicon/react";
 
+// Shopify's sign-in path: the backend's account-invite email links <store>/account/login?email=…
+export const ACCOUNT_LOGIN_PATH = "/account/login";
+
 export type AccountNavItem = { label: string; href: string; Icon: RemixiconComponentType };
 
 export const accountNav: AccountNavItem[] = [

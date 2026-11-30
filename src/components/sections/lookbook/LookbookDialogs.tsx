@@ -105,7 +105,7 @@ export const LookDialog = ({ index, origin, onClose, onCollection }: LookDialogP
             </p>
           ))}
           <div className="lookbook-dialog__reveal mt-10">
-            <Button href="/shop">Shop the collection</Button>
+            <Button href="/collections/all">Shop the collection</Button>
           </div>
         </div>
       </article>

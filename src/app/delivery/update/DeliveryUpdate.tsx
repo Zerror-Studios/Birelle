@@ -47,7 +47,7 @@ const DeliveryForm = ({ token }: { token: string | null }) => {
   }
   if (error) {
     return (
-      <NoticePage eyebrow="Delivery" title="Something went wrong" action={{ href: "/contact", label: "Contact us" }}>
+      <NoticePage eyebrow="Delivery" title="Something went wrong" action={{ href: "/pages/contact", label: "Contact us" }}>
         <p>{errorText(error)}</p>
       </NoticePage>
     );
@@ -55,7 +55,7 @@ const DeliveryForm = ({ token }: { token: string | null }) => {
   if (!canSubmit) {
     const copy = STATUS_COPY[status ?? ""] ?? STATUS_COPY.INVALID;
     return (
-      <NoticePage eyebrow="Delivery" title={copy.title} action={{ href: "/contact", label: "Contact us" }}>
+      <NoticePage eyebrow="Delivery" title={copy.title} action={{ href: "/pages/contact", label: "Contact us" }}>
         <p>{copy.text}</p>
       </NoticePage>
     );

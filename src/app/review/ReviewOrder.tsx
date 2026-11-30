@@ -61,7 +61,7 @@ const ReviewOrder = () => {
 
   if (state === "done") {
     return (
-      <NoticePage eyebrow="Reviews" title="Thank you" action={{ href: "/shop", label: "Keep shopping" }}>
+      <NoticePage eyebrow="Reviews" title="Thank you" action={{ href: "/collections/all", label: "Keep shopping" }}>
         <p>Your reviews were sent. They appear on the site once the store has checked them.</p>
       </NoticePage>
     );

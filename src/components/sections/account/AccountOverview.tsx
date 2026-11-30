@@ -50,7 +50,7 @@ const AccountOverview = () => {
           ) : (
             <p className="text-sm leading-relaxed text-muted">
               You haven&apos;t placed an order yet.{" "}
-              <Link href="/shop" className="text-ink underline underline-offset-4 hover:opacity-60">
+              <Link href="/collections/all" className="text-ink underline underline-offset-4 hover:opacity-60">
                 Start shopping
               </Link>
             </p>

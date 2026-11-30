@@ -19,7 +19,7 @@ const HomeNewIn = () => (
 
     <div className="home-new-in__content absolute inset-x-0 bottom-[9%] flex flex-col items-center gap-5 px-(--spacing-gutter) text-center text-white">
       <h2  className="primary-font text-[2rem] font-normal uppercase leading-none md:text-[3.25rem]">Explore New In</h2>
-      <Button href="/shop">Shop now</Button>
+      <Button href="/collections/all">Shop now</Button>
     </div>
   </section>
 );

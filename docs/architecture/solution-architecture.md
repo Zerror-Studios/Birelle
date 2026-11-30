@@ -28,8 +28,33 @@ flowchart TB
   layout --> site[SiteLayout client]
   site --> providers[Toast → StoreProvider ZcomProvider + ZcomTags → Catalog → Auth → Cart → Wishlist]
   providers --> pages[Header, page, Footer, drawers, ConsentBanner, SignupPopup]
-  pdp[app/shop/slug<br/>generateStaticParams = [], revalidate 60] -->|getProduct| catalog
+  pdp[app/products/slug<br/>generateStaticParams = [], revalidate 60] -->|getProduct| catalog
 ```
+
+### Routes (Shopify's paths, owner 2026-12-01)
+
+```mermaid
+flowchart LR
+  subgraph shop[Catalogue]
+    plp[/collections/all<br/>app/collections/all/]
+    pdp2[/products/slug<br/>?variant= preselects/]
+    look[/lookbook, /lookbook/all, /lookbook/slug/]
+  end
+  subgraph content[Content]
+    pages[/pages/about, /pages/contact, /pages/faq/]
+    policies[/policies/privacy-policy, refund-policy,<br/>shipping-policy, terms-of-service/]
+  end
+  subgraph shopper[Shopper]
+    account[/account/*/]
+    login[/account/login?email=/] -->|opens sign-in drawer| home[/ home/]
+    cart[/cart/] -->|307 /?cart=open, opens cart drawer| home
+    checkout[/checkout*/]
+  end
+  coll[/collections, /collections/slug/] -->|308| plp
+  alias[/collections/c/products/p/] -->|308| pdp2
+```
+
+- The page folders sit at Shopify's paths; `next.config.mts` holds only aliases (above, plus `/wishlist` → `/account/wishlist`, `/cookie-policy` → `/policies/privacy-policy#cookies`). Birelle has no category pages and no blog. Its pre-launch paths (`/shop…`, `/about`, `/terms`…) have no redirects.
 
 - The whole published catalogue (≤ 500 products) and the lookbooks are read once per request on the server and handed to `CatalogProvider`; listing, search and sorting are client-side over that list.
 - The design's providers keep their own APIs (`useCart`, `useAuth`, `useWishlist`); their insides are the kit hooks.

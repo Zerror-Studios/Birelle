@@ -13,8 +13,8 @@ const AllProductsPage = async () => {
     <>
       <JsonLd
         data={[
-          productListSchema(products, "Shop All — Birelle Collection 2026", "/shop"),
-          breadcrumbSchema([{ name: "Shop", path: "/shop" }]),
+          productListSchema(products, "Shop All — Birelle Collection 2026", "/collections/all"),
+          breadcrumbSchema([{ name: "Shop", path: "/collections/all" }]),
         ]}
       />
       <PlpHero />
@@ -26,5 +26,5 @@ const AllProductsPage = async () => {
 export default AllProductsPage;
 
 export async function generateMetadata() {
-  return createPageMetadata("/shop");
+  return createPageMetadata("/collections/all");
 }

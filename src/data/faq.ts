@@ -1,7 +1,7 @@
 import { siteConfig } from "@/config/site";
 import { rupees } from "@/lib/business";
 
-// Answers for /faq, in line with the policies (src/data/legal.ts). Text takes [links](/path).
+// Answers for /pages/faq, in line with the policies (src/data/legal.ts). Text takes [links](/path).
 
 export type FaqItem = { q: string; a: string };
 export type FaqGroup = { id: string; title: string; items: FaqItem[] };
@@ -28,7 +28,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Can I change or cancel my order?",
-        a: "You can cancel an order before it is dispatched by emailing us with your order number, and prepaid orders cancelled this way are refunded in full. Once an order is dispatched, it can't be cancelled. See our [Returns, Refund and Cancellation Policy](/refund-policy).",
+        a: "You can cancel an order before it is dispatched by emailing us with your order number, and prepaid orders cancelled this way are refunded in full. Once an order is dispatched, it can't be cancelled. See our [Returns, Refund and Cancellation Policy](/policies/refund-policy).",
       },
       {
         q: "Do I need an account to shop?",
@@ -42,7 +42,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "How much does delivery cost?",
-        a: `${deliveryCost} See our [Shipping and Delivery Policy](/shipping-policy).`,
+        a: `${deliveryCost} See our [Shipping and Delivery Policy](/policies/shipping-policy).`,
       },
       {
         q: "How long will my order take?",
@@ -64,7 +64,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "What is your returns policy?",
-        a: `You can request a size exchange or a return within ${returnDays} days of delivery. Pieces must be unused, unwashed, with all tags and original packaging. Sale or discounted items and gift cards can't be exchanged or returned. See our [Returns, Refund and Cancellation Policy](/refund-policy).`,
+        a: `You can request a size exchange or a return within ${returnDays} days of delivery. Pieces must be unused, unwashed, with all tags and original packaging. Sale or discounted items and gift cards can't be exchanged or returned. See our [Returns, Refund and Cancellation Policy](/policies/refund-policy).`,
       },
       {
         q: "How do I start a return?",
@@ -98,7 +98,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Can someone help me choose?",
-        a: "Of course. [Contact us](/contact) and we'll gladly help with sizing and styling.",
+        a: "Of course. [Contact us](/pages/contact) and we'll gladly help with sizing and styling.",
       },
     ],
   },

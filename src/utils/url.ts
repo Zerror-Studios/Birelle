@@ -9,7 +9,7 @@ export function normalizePath(path = "/"): string {
   return `/${path}`.replace(/\/+/g, "/").replace(/\/$/, "");
 }
 
-/** A ?next= return path, kept only when it stays on this site ("/shop/x"); anything else falls back to "/" */
+/** A ?next= return path, kept only when it stays on this site ("/products/x"); anything else falls back to "/" */
 export function safeNext(next: string | null | undefined): string {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
 }

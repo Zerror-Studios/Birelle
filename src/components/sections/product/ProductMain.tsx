@@ -8,7 +8,7 @@ import { useAdsTracking, useAnalytics, useRecordProductView } from "@zcom/storef
 import ProductNotifyMe from "./ProductNotifyMe";
 import { RiArrowLeftSLine, RiCheckLine, RiHeartFill, RiHeartLine, RiShareForwardLine } from "@remixicon/react";
 import { formatPrice, getColours, getSizes, swatchFor } from "@/data/products";
-import { ONE_SIZE, isSizeAvailable } from "@/lib/zcom/adapters";
+import { ONE_SIZE, isSizeAvailable, linkedVariantId, variantLabels } from "@/lib/zcom/adapters";
 import type { Product } from "@/types";
 import { ImageSkeleton } from "@/components/ui/skeleton";
 import RichText from "@/components/ui/RichText";
@@ -38,14 +38,14 @@ const details = [
       shipping.freeOver != null && `Free shipping on orders above ${rupees(shipping.freeOver)}.`,
       `Orders are dispatched within ${shipping.dispatchDays} working days and usually arrive ${shipping.deliveryDays} working days later.`,
       `Exchanges and returns are accepted within ${shipping.returnDays} days of delivery, unused, unwashed and with all tags.`,
-      "See our [Shipping and Delivery](/shipping-policy) and [Refund and Cancellation](/refund-policy) policies.",
+      "See our [Shipping and Delivery](/policies/shipping-policy) and [Refund and Cancellation](/policies/refund-policy) policies.",
     ]
       .filter(Boolean)
       .join(" "),
   },
   {
     title: "Customer Service",
-    body: `Questions about sizing, an order or styling? [Contact us](/contact)${contact.hours ? ` (${contact.hours})` : ""} and we'll get back to you.`,
+    body: `Questions about sizing, an order or styling? [Contact us](/pages/contact)${contact.hours ? ` (${contact.hours})` : ""} and we'll get back to you.`,
   },
 ];
 
@@ -77,6 +77,18 @@ const ProductMain = ({ product }: { product: Product }) => {
   const wishlisted = wishlist.has(product.id);
   const [openDetail, setOpenDetail] = useState<number | null>(null);
   const [needsSize, setNeedsSize] = useState(false);
+
+  // A feed or email link names its variant (`?variant=<id>`): show that size and colour chosen, as
+  // Merchant Center expects on landing. Read after mount (the page itself is cached for every link).
+  useEffect(() => {
+    const variantId = linkedVariantId(product, window.location.search);
+    if (!variantId) return;
+    const labels = variantLabels(product, variantId);
+    /* eslint-disable react-hooks/set-state-in-effect -- the link's query only exists in the browser */
+    if (labels.colour) setColour(labels.colour);
+    setSize(labels.size);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [product]);
 
   const sectionRef = useRef<HTMLElement>(null);
 

@@ -64,7 +64,7 @@ export const toProduct = (p: ZcomProduct, extra: { isNew?: boolean; categorySlug
     title: p.name,
     category: categorySlug,
     price: variant?.price ?? 0,
-    href: `/shop/${slug}`,
+    href: `/products/${slug}`,
     image,
     featured,
     colour: colourAt >= 0 ? (variant?.optionValues?.[colourAt] ?? choicesOf(p, colourAt)[0] ?? "") : "",
@@ -102,6 +102,12 @@ export const findVariantId = (product: Product, size: string, colour?: string): 
       (colourAt < 0 || !colour || same(v.values[colourAt], colour)),
   );
   return match?.id ?? ref.variants[0]?.id ?? null;
+};
+
+/** The variant id a link names with `?variant=<id>` when it is one of this product's, else null. */
+export const linkedVariantId = (product: Product | undefined, search: string) => {
+  const variantId = new URLSearchParams(search).get("variant");
+  return variantId && product?.zcom?.variants.some((v) => v.id === variantId) ? variantId : null;
 };
 
 /** Size and colour of a variant, for cart and order lines. */
@@ -215,7 +221,7 @@ export const toOrder = (o: OrderSummaryFieldsFragment, findProduct: (zcomId: str
       productId: product?.id ?? l.productId,
       title: l.name,
       image: l.asset?.path ?? product?.image ?? PLACEHOLDER_IMAGE,
-      href: product?.href ?? "/shop",
+      href: product?.href ?? "/collections/all",
       colour,
       size,
       qty: l.qty,

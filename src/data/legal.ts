@@ -3,7 +3,8 @@ import { business, fill, rupees } from "@/lib/business";
 
 // ---------------------------------------------------------------------------
 // The store's four policies, word for word from Birelle's policy PDFs (November 2026):
-// /privacy-policy (with the cookie wording), /terms, /shipping-policy and /refund-policy.
+// /policies/privacy-policy (with the cookie wording), /policies/terms-of-service, /policies/shipping-policy and
+// /policies/refund-policy (Shopify's paths).
 // Business details come from src/config/site.ts; any still empty there show as a highlighted [placeholder].
 // ---------------------------------------------------------------------------
 
@@ -45,7 +46,7 @@ const contactSection: LegalSection = { id: "contact", title: "Contact", blocks: 
 // --- Privacy ------------------------------------------------------------------
 
 export const privacyPolicy: LegalDoc = {
-  slug: "/privacy-policy",
+  slug: "/policies/privacy-policy",
   eyebrow: "Legal",
   title: "Privacy Policy",
   short: "Privacy",
@@ -131,7 +132,7 @@ export const privacyPolicy: LegalDoc = {
 // --- Terms --------------------------------------------------------------------
 
 export const termsAndConditions: LegalDoc = {
-  slug: "/terms",
+  slug: "/policies/terms-of-service",
   eyebrow: "Legal",
   title: "Terms and Conditions",
   short: "Terms",
@@ -211,7 +212,7 @@ export const termsAndConditions: LegalDoc = {
 // --- Shipping -----------------------------------------------------------------
 
 export const shippingPolicy: LegalDoc = {
-  slug: "/shipping-policy",
+  slug: "/policies/shipping-policy",
   eyebrow: "Legal",
   title: "Shipping and Delivery Policy",
   short: "Shipping",
@@ -273,7 +274,7 @@ export const shippingPolicy: LegalDoc = {
 // --- Returns, refund and cancellation ----------------------------------------
 
 export const refundPolicy: LegalDoc = {
-  slug: "/refund-policy",
+  slug: "/policies/refund-policy",
   eyebrow: "Legal",
   title: "Returns, Refund and Cancellation Policy",
   short: "Refund & Cancellation",

@@ -149,7 +149,7 @@ export const lookSchema = (look: Look) => ({
   })),
 });
 
-// FAQ rich results — mirrors the questions shown on /faq
+// FAQ rich results — mirrors the questions shown on /pages/faq
 export const faqSchema = (items: { q: string; a: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",

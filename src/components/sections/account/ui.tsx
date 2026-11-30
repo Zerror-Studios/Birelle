@@ -59,7 +59,7 @@ export const ArrowLink = ({ href, children }: { href: string; children: React.Re
 export const EmptyState = ({
   title,
   text,
-  cta = { label: "Shop the collection", href: "/shop" },
+  cta = { label: "Shop the collection", href: "/collections/all" },
   action,
 }: {
   title: string;

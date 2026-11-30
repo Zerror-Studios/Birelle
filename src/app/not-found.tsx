@@ -18,7 +18,7 @@ export default function NotFound() {
         The page you were looking for has moved or no longer exists. The collection is still right where you left it.
       </p>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
-        <Button href="/shop">Shop the collection</Button>
+        <Button href="/collections/all">Shop the collection</Button>
         <Button href="/">Back home</Button>
       </div>
     </section>

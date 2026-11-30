@@ -17,7 +17,7 @@ const EmailPreferences = () => {
     const copy = preferencesPageCopy(state);
     const loading = state === "loading";
     return (
-      <NoticePage eyebrow="Emails" title={copy.title} action={loading ? undefined : { href: "/shop", label: "Back to the shop" }}>
+      <NoticePage eyebrow="Emails" title={copy.title} action={loading ? undefined : { href: "/collections/all", label: "Back to the shop" }}>
         <div aria-live="polite" aria-busy={loading}>
           <p>{copy.body}</p>
           {copy.canRetry && (
@@ -37,7 +37,7 @@ const EmailPreferences = () => {
   };
 
   return (
-    <NoticePage eyebrow="Emails" title="Email preferences" action={{ href: "/shop", label: "Back to the shop" }}>
+    <NoticePage eyebrow="Emails" title="Email preferences" action={{ href: "/collections/all", label: "Back to the shop" }}>
       <div aria-live="polite" aria-busy={saving} className="flex flex-col items-center gap-3">
         <p>
           For <span className="text-ink">{preferences.email}</span>

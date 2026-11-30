@@ -28,11 +28,11 @@ import { useOrders } from "@/hooks/useOrders";
 import { formatPhone } from "@/lib/countries";
 
 const POLICIES = [
-  { label: "Refund & Cancellation", href: "/refund-policy" },
-  { label: "Shipping Policy", href: "/shipping-policy" },
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms and Conditions", href: "/terms" },
-  { label: "Contact", href: "/contact" },
+  { label: "Refund & Cancellation", href: "/policies/refund-policy" },
+  { label: "Shipping Policy", href: "/policies/shipping-policy" },
+  { label: "Privacy Policy", href: "/policies/privacy-policy" },
+  { label: "Terms and Conditions", href: "/policies/terms-of-service" },
+  { label: "Contact", href: "/pages/contact" },
 ];
 
 const initialValues = {
@@ -305,7 +305,7 @@ const Checkout = () => {
                 ? "We're confirming your payment. This takes a few seconds."
                 : "Your payment hasn't been confirmed yet. We'll email you as soon as it is — no need to pay again."}
           </p>
-          <Button href="/shop" className="mt-10">
+          <Button href="/collections/all" className="mt-10">
             Continue shopping
           </Button>
           {user && (
@@ -333,7 +333,7 @@ const Checkout = () => {
         <div className="flex animate-panel-in flex-col items-center">
           <h1 className="primary-font text-2xl font-normal uppercase text-ink">Your bag is empty</h1>
           <p className="mt-3 text-sm text-muted">Add a piece or two before checking out.</p>
-          <Button href="/shop" className="mt-10">
+          <Button href="/collections/all" className="mt-10">
             Shop the collection
           </Button>
         </div>

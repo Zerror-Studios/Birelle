@@ -14,9 +14,9 @@ const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const tags = ["Tees", "Painted", "Trouser", "Shorts", "Black", "Script"];
 
 const help = [
-  { label: "Shipping & delivery", href: "/shipping-policy" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Contact us", href: "/contact" },
+  { label: "Shipping & delivery", href: "/policies/shipping-policy" },
+  { label: "FAQ", href: "/pages/faq" },
+  { label: "Contact us", href: "/pages/contact" },
 ];
 
 // Recent searches live in this browser only (localStorage), shared with every open tab

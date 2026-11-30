@@ -19,27 +19,27 @@ const looks: Look[] = [
   {
     image: "/images/homepage/seen_on_you/img1.jpeg",
     alt: "Customer in the floral art vest in a glasshouse among palms",
-    hotspots: [{ x: 50, y: 62, title: "Floral Art Vest", href: "/shop/floral-art-vest" }],
+    hotspots: [{ x: 50, y: 62, title: "Floral Art Vest", href: "/products/floral-art-vest" }],
   },
   {
     image: "/images/homepage/seen_on_you/img2.jpeg",
     alt: "Customer in the floral art vest standing in a meadow of tall grasses at sunset",
-    hotspots: [{ x: 57, y: 52, title: "Floral Art Vest", href: "/shop/floral-art-vest" }],
+    hotspots: [{ x: 57, y: 52, title: "Floral Art Vest", href: "/products/floral-art-vest" }],
   },
   {
     image: "/images/homepage/seen_on_you/img3.jpeg",
     alt: "Customer in the floral art vest and art print joggers, a hand pressed to misted glass",
     hotspots: [
-      { x: 52, y: 55, title: "Floral Art Vest", href: "/shop/floral-art-vest" },
-      { x: 50, y: 92, title: "Art Print Joggers", href: "/shop/art-print-joggers" },
+      { x: 52, y: 55, title: "Floral Art Vest", href: "/products/floral-art-vest" },
+      { x: 50, y: 92, title: "Art Print Joggers", href: "/products/art-print-joggers" },
     ],
   },
   {
     image: "/images/homepage/seen_on_you/img4.jpeg",
     alt: "Customer in the floral art vest and art print joggers seated on a potting bench",
     hotspots: [
-      { x: 58, y: 38, title: "Floral Art Vest", href: "/shop/floral-art-vest" },
-      { x: 72, y: 72, title: "Art Print Joggers", href: "/shop/art-print-joggers" },
+      { x: 58, y: 38, title: "Floral Art Vest", href: "/products/floral-art-vest" },
+      { x: 72, y: 72, title: "Art Print Joggers", href: "/products/art-print-joggers" },
     ],
   },
 ];

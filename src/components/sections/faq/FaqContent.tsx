@@ -120,7 +120,7 @@ const FaqContent = () => {
             <p className="primary-font text-xl text-ink md:text-2xl">Still need help?</p>
             <p className="mt-2 text-sm text-muted">We&apos;re happy to help with anything else.</p>
           </div>
-          <Button href="/contact">Contact us</Button>
+          <Button href="/pages/contact">Contact us</Button>
         </div>
       </div>
     </div>

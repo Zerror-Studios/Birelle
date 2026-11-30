@@ -17,7 +17,7 @@ export default async function Page({ params }: Params) {
 
   if (!order) {
     return (
-      <NoticePage eyebrow="Order status" title="Link not found" action={{ href: "/contact", label: "Contact us" }}>
+      <NoticePage eyebrow="Order status" title="Link not found" action={{ href: "/pages/contact", label: "Contact us" }}>
         <p>This order link isn&apos;t valid or has been replaced. Please check your latest email or contact us.</p>
       </NoticePage>
     );

@@ -10,7 +10,7 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useOrders } from "@/hooks/useOrders";
 import { formatMonth } from "@/utils/date";
 import { LoadingLabel, Skeleton } from "@/components/ui/skeleton";
-import { accountNav, isActive } from "./nav";
+import { ACCOUNT_LOGIN_PATH, accountNav, isActive } from "./nav";
 import { ease } from "./ui";
 
 const SignOutButton = ({ className = "" }: { className?: string }) => {
@@ -66,12 +66,15 @@ const AccountShell = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const navRef = useRef<HTMLOListElement>(null);
 
+  // /account/login handles its own sign-in (an invite link's email), outside the dashboard frame
+  const isLoginPage = pathname === ACCOUNT_LOGIN_PATH;
+
   // Signed out: back to the home page with the sign-in drawer open, returning here afterwards
   useEffect(() => {
-    if (!hydrated || user || isSigningOut()) return;
+    if (isLoginPage || !hydrated || user || isSigningOut()) return;
     openLogin({ next: pathname });
     router.replace("/");
-  }, [hydrated, user, pathname, openLogin, isSigningOut, router]);
+  }, [isLoginPage, hydrated, user, pathname, openLogin, isSigningOut, router]);
 
   // Mobile: bring the current tab into view in the scrolling row
   useEffect(() => {
@@ -84,6 +87,8 @@ const AccountShell = ({ children }: { children: React.ReactNode }) => {
     "/account/orders": orders.length,
     "/account/wishlist": wishlistCount,
   };
+
+  if (isLoginPage) return children;
 
   return (
     <section className="account bg-white pb-section pt-[calc(var(--spacing-header)+2.5rem)] md:pt-[calc(var(--spacing-header)+4.5rem)]">
