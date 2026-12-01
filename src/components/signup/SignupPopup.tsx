@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { RiCloseLine } from "@remixicon/react";
 import { useSignupPopup } from "@zcom/storefront-kit/client";
+import { useSiteLocked } from "@/hooks/useSiteLocked";
 import SignupFormBody from "./SignupFormBody";
 
 // The store's ACTIVE pop-up form (dashboard Marketing › Forms; kit 2.1.0 useSignupPopup) as a modal. The kit
@@ -25,14 +26,17 @@ const pageTypeOf = (pathname: string) => {
 };
 
 /** Birelle's own pages that never show it, on top of the kit's list */
-const BLOCKED_PATHS = ["/coming-soon", "/reset-password", "/review", "/back-in-stock", "/delivery"];
+const BLOCKED_PATHS = ["/reset-password", "/review", "/back-in-stock", "/delivery"];
 
 // Only the merchant's colours and corner radius; Birelle's fonts and layout stay
 const STYLE_VARS = ["--zc-signup-bg", "--zc-signup-text", "--zc-signup-button-bg", "--zc-signup-button-text", "--zc-signup-radius"];
 
 const SignupPopup = () => {
   const pathname = usePathname() || "/";
-  const popup = useSignupPopup({ pathname, pageType: pageTypeOf(pathname), blockedPaths: BLOCKED_PATHS });
+  // Not over the pre-launch password card (PRD-055): the home page counts as blocked until it's unlocked
+  const siteLocked = useSiteLocked();
+  const blockedPaths = useMemo(() => (siteLocked ? [...BLOCKED_PATHS, pathname] : BLOCKED_PATHS), [siteLocked, pathname]);
+  const popup = useSignupPopup({ pathname, pageType: pageTypeOf(pathname), blockedPaths });
 
   // Lenis scrolls the page itself: stop it while the dialog is open
   useEffect(() => {

@@ -1,9 +1,9 @@
-// Pre-launch password gate. Server only: imported by src/proxy.ts and /api/site-access — never by a client
-// component, so the password stays out of the browser bundle. (The per-tab half lives in lib/tab-access.)
+// Pre-launch password gate (PRD-055: the home hero asks for the password). Server only: imported by src/proxy.ts,
+// /api/site-access and the home page — never by a client component, so the password stays out of the browser
+// bundle. (The per-tab half lives in lib/tab-access.)
 
 export const SITE_PASSWORD = "birelle2026";
 
-export const COMING_SOON_PATH = "/coming-soon";
 export const ACCESS_COOKIE = "birelle_access";
 export const ACCESS_MAX_AGE = 60 * 60; // 1 hour
 

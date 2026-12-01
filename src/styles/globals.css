@@ -218,12 +218,23 @@ button {
 }
 
 /* ---------- Skeleton loading --------------------------------------------- */
-/* Warm paper block with a slow light sweep — same off-white family as the gallery (#F7F7F7) */
+/* Plain gray block with a soft diagonal shine that travels from the top-left corner to the bottom-right, then
+   rests a moment. The shine is a band across a gradient 2.5 times the block's size; moving that gradient's position
+   from one corner to the other carries the band over the block, whatever its shape (a text line or a tall image),
+   and the band stays inside the block (no overflow needed). */
+:root {
+  --skeleton-base: #e6e6e6;
+  --skeleton-shine: rgb(255 255 255 / 0.55);
+  /* Media with white type over it (the home hero film): a deeper gray the type still reads on */
+  --skeleton-base-dark: #6b6b6b;
+  --skeleton-shine-dark: rgb(255 255 255 / 0.2);
+}
+
 .skeleton {
   position: relative;
   display: block;
   overflow: hidden;
-  background-color: #f2f1ee;
+  background-color: var(--skeleton-base);
 }
 
 .skeleton::after,
@@ -231,9 +242,10 @@ button {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.65) 50%, transparent 80%);
-  transform: translateX(-100%);
-  animation: skeleton-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  background-image: linear-gradient(135deg, transparent 42%, var(--skeleton-shine) 50%, transparent 58%);
+  background-size: 250% 250%;
+  background-repeat: no-repeat;
+  animation: skeleton-shine 2s ease-in-out infinite;
 }
 
 /* Image placeholder: the sweep sits behind the picture until it has loaded */
@@ -242,7 +254,7 @@ button {
 }
 
 .img-skeleton:not([data-loaded]) {
-  background-color: #f2f1ee;
+  background-color: var(--skeleton-base);
 }
 
 .img-skeleton:not([data-loaded])::before {
@@ -269,18 +281,23 @@ button {
   transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Dark variant for media with white text over it (the home hero film) — a faint sweep on ink */
+/* Dark variant for media with white text over it (the home hero film): the same shine on a deeper gray */
 .img-skeleton--dark:not([data-loaded]) {
-  background-color: var(--color-ink);
+  background-color: var(--skeleton-base-dark);
 }
 
 .img-skeleton--dark:not([data-loaded])::before {
-  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.08) 50%, transparent 80%);
+  background-image: linear-gradient(135deg, transparent 42%, var(--skeleton-shine-dark) 50%, transparent 58%);
 }
 
-@keyframes skeleton-sweep {
-  to {
-    transform: translateX(100%);
+/* The band starts just past the top-left corner, leaves past the bottom-right, then rests before the next pass */
+@keyframes skeleton-shine {
+  0% {
+    background-position: 100% 100%;
+  }
+  75%,
+  100% {
+    background-position: 0% 0%;
   }
 }
 
@@ -299,5 +316,14 @@ button {
 /* Cookie banner: its server-rendered copy is hidden for a shopper whose choice is already stored
    (the consent script sets data-zcom-consent on <html> before the first paint; kit README §4) */
 html[data-zcom-consent] .consent-banner[data-initial] {
+  display: none;
+}
+
+/* Pre-launch gate (PRD-055): while the home hero asks for the password, only the hero shows — no header, loader,
+   footer or sections below, so there is nothing to scroll to. Locked by the server (the hero renders with
+   data-locked) or by this tab (lib/tab-access sets data-site-locked on <html> before the first paint).
+   Remove with the gate at launch. */
+html[data-site-locked] :is(.site-header, .site-footer, .loader, main > :not(.home-hero, h1)),
+html:has(.home-hero[data-locked]) :is(.site-header, .site-footer, .loader, main > :not(.home-hero, h1)) {
   display: none;
 }

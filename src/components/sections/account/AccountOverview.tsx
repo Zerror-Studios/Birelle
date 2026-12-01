@@ -41,7 +41,7 @@ const AccountOverview = () => {
               </p>
               <ul className="mt-6 flex gap-2">
                 {latest.lines.slice(0, 4).map((l) => (
-                  <li key={`${l.productId}-${l.size}-${l.colour}`} className="aspect-3/4 w-16 overflow-hidden bg-neutral-100">
+                  <li key={`${l.productId}-${l.size}-${l.colour}`} className="aspect-3/4 w-16 overflow-hidden">
                     <ImageSkeleton className="size-full"><img src={l.image} alt={l.title} loading="lazy" className="cover" /></ImageSkeleton>
                   </li>
                 ))}
@@ -67,8 +67,8 @@ const AccountOverview = () => {
               <ul className="mt-6 flex gap-2">
                 {wishlist.slice(0, 4).map((p) => (
                   <li key={p.id}>
-                    <Link href={p.href} className="center block aspect-3/4 w-16 overflow-hidden bg-neutral-100">
-                      <ImageSkeleton className="center size-full"><img src={p.image} alt={p.title} loading="lazy" className="w-[85%]" /></ImageSkeleton>
+                    <Link href={p.href} className="center block aspect-3/4 w-16 overflow-hidden">
+                      <ImageSkeleton className="center size-full"><img src={p.image} alt={p.title} loading="lazy" className="size-full object-contain" /></ImageSkeleton>
                     </Link>
                   </li>
                 ))}

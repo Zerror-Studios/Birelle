@@ -57,13 +57,14 @@ const Header = () => {
     >
       <div className="site-header__inner container grid py-4 grid-cols-3 items-center">
         {/* Left: menu + search */}
-        <div className="site-header__left flex items-center gap-2 md:gap-8">
+        {/* Phones: icon-only, each in the same 32px box and 4px gap as the icons on the right, so both sides match */}
+        <div className="site-header__left flex items-center gap-1 md:gap-8">
           <button
             type="button"
             aria-label="Open menu"
             aria-expanded={panel === "menu"}
             onClick={() => setPanel("menu")}
-            className="group flex h-8 items-center gap-2.5 transition-opacity hover:opacity-60"
+            className="group flex h-8 items-center gap-2.5 transition-opacity hover:opacity-60 max-md:w-8 max-md:justify-center"
           >
             {/* Second line stretches on hover */}
             <span aria-hidden="true" className="flex w-4.5 flex-col gap-1.25">
@@ -77,7 +78,7 @@ const Header = () => {
             aria-label="Search"
             aria-expanded={panel === "search"}
             onClick={() => setPanel("search")}
-            className="flex h-8 items-center gap-2.5 transition-opacity hover:opacity-60"
+            className="flex h-8 items-center gap-2.5 transition-opacity hover:opacity-60 max-md:w-8 max-md:justify-center"
           >
             <RiSearchLine size={16} />
             <span className="link-line hidden text-sm md:inline">Search</span>

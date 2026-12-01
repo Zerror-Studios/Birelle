@@ -84,8 +84,8 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       setIsOpen(true);
       zcom
         .addItem({ productId: product.zcom.productId, variantId, qty })
+        // No toast: the drawer opening on the new line is the confirmation (owner, 2026-12-01); errors still toast
         .then(() => {
-          toast.success("Added to your cart", { description: [product.title, colour, size].filter(Boolean).join(" · ") });
           const variant = { _id: variantId, sku: null, title: null, optionValues: null, price: product.price, compareAtPrice: null, status: null, availability: null, availableQuantity: null };
           analytics.addToCart({ _id: product.zcom!.productId, name: product.title, variants: [variant], productOptions: [] }, variant, qty);
           // Meta / Google Ads add-to-cart (sent only with the shopper's ads consent); ids are variant ids
@@ -93,40 +93,28 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
         })
         .catch(fail);
     },
-    [getProduct, zcom, analytics, ads, fail, toast],
+    [getProduct, zcom, analytics, ads, fail],
   );
 
   const findLine = useCallback((key: string) => zcom.lines.find((l) => keyOf(l) === key), [zcom.lines]);
 
-  const removed = useCallback(
-    (line: ZcomCartLine) =>
-      toast.info("Removed from your cart", { description: (getByZcomId(line.productId) ?? fallbackProduct(line)).title }),
-    [toast, getByZcomId],
-  );
-
-  // Quantity changes show in the cart itself; only taking a piece out (down to 0) is announced
+  // Quantity changes and removals show in the cart itself, with no toast (owner, 2026-12-01); errors still toast
   const setQty = useCallback(
     (key: string, qty: number) => {
       const line = findLine(key);
       if (!line) return;
-      zcom
-        .setQuantity(line, qty)
-        .then(() => qty <= 0 && removed(line))
-        .catch(fail);
+      zcom.setQuantity(line, qty).catch(fail);
     },
-    [findLine, zcom, fail, removed],
+    [findLine, zcom, fail],
   );
 
   const remove = useCallback(
     (key: string) => {
       const line = findLine(key);
       if (!line) return;
-      zcom
-        .removeLine(line)
-        .then(() => removed(line))
-        .catch(fail);
+      zcom.removeLine(line).catch(fail);
     },
-    [findLine, zcom, fail, removed],
+    [findLine, zcom, fail],
   );
 
   // After a paid order the store empties the bag itself — re-read it

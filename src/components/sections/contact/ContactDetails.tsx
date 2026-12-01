@@ -18,8 +18,8 @@ const details = [
     label: "Registered office",
     value: business.address,
     href: isSet(business.address)
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address)}`
-      : undefined,
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address)}`
+    : undefined,
   },
 ].filter((d) => d.value);
 
@@ -30,14 +30,11 @@ const helpLinks = [
   { label: "FAQ", href: "/faq" },
 ];
 
+// Laptops and up: details at the top, the quick-help footer at the bottom. The footer is the button's height
+// (border included), so its rule lines up with the top of "Send message" and its links with the button's middle
 const ContactDetails = () => (
-  <aside className="contact-details lg:sticky lg:top-[calc(var(--spacing-header)+3rem)] lg:self-start">
-    <h1 className="primary-font text-4xl font-normal uppercase leading-none text-ink md:text-6xl">Contact us</h1>
-    <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
-      A question about an order, a fit or a piece you have your eye on? Send us a message — we read every one.
-    </p>
-
-    <dl className="mt-10 flex flex-col gap-5">
+  <aside className="contact-details lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:gap-10">
+    <dl className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-5">
       {details.map(({ label, value, href }) => (
         <div key={label}>
           <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
@@ -59,9 +56,12 @@ const ContactDetails = () => (
       ))}
     </dl>
 
-    <nav aria-label="Quick help" className="mt-10 border-t border-line pt-6">
+    <nav
+      aria-label="Quick help"
+      className="contact-details__footer mt-10 border-t border-line pt-6 lg:mt-0 lg:flex lg:min-h-12 lg:flex-wrap lg:items-center lg:gap-x-8 lg:gap-y-3 lg:py-0"
+    >
       <p className="text-xs uppercase tracking-wide text-muted">Quick help</p>
-      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 lg:mt-0">
         {helpLinks.map(({ label, href }) => (
           <li key={href}>
             <Link href={href} className="text-sm text-ink underline underline-offset-4 transition-opacity hover:opacity-60">

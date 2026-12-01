@@ -1,18 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createZcomMiddleware } from "@zcom/storefront-kit/edge";
-import { ACCESS_COOKIE, COMING_SOON_PATH, hasSiteAccess } from "@/lib/site-access";
+import { ACCESS_COOKIE, hasSiteAccess } from "@/lib/site-access";
 
-// Pre-launch gate: pages send visitors without a live access cookie (it lasts an hour) to /coming-soon.
-// /coming-soon itself always shows, even with the cookie — a new tab asks for the password again (lib/tab-access).
-// API routes stay open (the password check itself, payments, forms). The page asked for rides along as ?next=,
-// so a shared product link opens that product once the password is in.
+// The password page before PRD-055; its links now land on the home hero, which asks instead
+const OLD_GATE_PATH = "/coming-soon";
+
+// Pre-launch gate (PRD-055): the home hero is the password page. "/" always renders (the page checks the cookie
+// itself and, locked, sends the hero alone with its password card); every other page sends visitors without a
+// live access cookie (it lasts an hour) to "/", with the page they asked for as ?next=, so a shared product link
+// opens that product once the password is in. A new tab asks again (lib/tab-access). API routes stay open (the
+// password check itself, payments, forms).
 const siteGate = async (request: NextRequest) => {
   const { pathname, search } = request.nextUrl;
-  if (pathname.startsWith("/api/") || pathname === COMING_SOON_PATH) return;
+  if (pathname.startsWith("/api/") || pathname === "/") return;
+  if (pathname === OLD_GATE_PATH) return NextResponse.redirect(new URL(`/${search}`, request.url));
 
   if (!(await hasSiteAccess(request.cookies.get(ACCESS_COOKIE)?.value))) {
-    const gate = new URL(COMING_SOON_PATH, request.url);
-    if (pathname !== "/") gate.searchParams.set("next", `${pathname}${search}`);
+    const gate = new URL("/", request.url);
+    gate.searchParams.set("next", `${pathname}${search}`);
     return NextResponse.redirect(gate);
   }
 };

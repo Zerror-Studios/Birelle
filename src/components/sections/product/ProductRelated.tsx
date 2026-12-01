@@ -54,7 +54,7 @@ const ProductRelated = ({ products }: { products: Product[] }) => {
                         src={p.image}
                         alt={p.title}
                         loading="lazy"
-                        className={`w-[80%] transition-transform duration-1000 ${ease} group-hover:scale-105`}
+                        className={`size-full object-contain transition-transform duration-1000 ${ease} group-hover:scale-105`}
                       />
                     </ImageSkeleton>
                   </Link>

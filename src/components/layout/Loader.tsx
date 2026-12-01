@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import Button from "@/components/ui/Button";
 import { useCatalog } from "@/components/providers/CatalogProvider";
 import { useLoader } from "@/components/providers/LoaderProvider";
+import { isSiteLocked } from "@/lib/tab-access";
 
 gsap.registerPlugin(useGSAP);
 
@@ -51,6 +52,12 @@ const Loader = () => {
     () => {
       if (skips) {
         setLoaded();
+        return;
+      }
+      // Pre-launch gate (PRD-055): the locked hero is its own way in — no loader, the film already playing
+      if (isSiteLocked() || document.querySelector(".home-hero[data-locked]")) {
+        setLoaded();
+        setIsDone(true);
         return;
       }
       window.lenis?.stop();

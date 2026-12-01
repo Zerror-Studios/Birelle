@@ -37,7 +37,7 @@ const OrderCard = ({ order, index }: { order: Order; index: number }) => {
             {order.lines.slice(0, 3).map((l) => (
               <li
                 key={`${l.productId}-${l.size}-${l.colour}`}
-                className="aspect-3/4 w-10 overflow-hidden border-2 border-white bg-neutral-100"
+                className="aspect-3/4 w-10 overflow-hidden border-2 border-white"
               >
                 <ImageSkeleton className="size-full"><img src={l.image} alt={l.title} loading="lazy" className="cover" /></ImageSkeleton>
               </li>
@@ -67,7 +67,7 @@ const OrderCard = ({ order, index }: { order: Order; index: number }) => {
             <ul className="divide-y divide-line">
               {order.lines.map((l) => (
                 <li key={`${l.productId}-${l.size}-${l.colour}`} className="flex gap-4 py-4 first:pt-0">
-                  <Link href={l.href} className="block aspect-3/4 w-16 shrink-0 overflow-hidden bg-neutral-100 md:w-20">
+                  <Link href={l.href} className="block aspect-3/4 w-16 shrink-0 overflow-hidden md:w-20">
                     <ImageSkeleton className="size-full"><img src={l.image} alt={l.title} loading="lazy" className="cover" /></ImageSkeleton>
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">

@@ -16,7 +16,7 @@ flowchart LR
   emails[Store emails and WhatsApp] -->|token links| store
 ```
 
-- The browser only ever calls its own origin. `src/proxy.ts` is the kit's `createZcomMiddleware`: it proxies `/v1/graphql` to `API_GATEWAY_URL`, strips client tenant headers, adds the signed edge headers (`EDGE_SHARED_SECRET`, server only) and marks private pages noindex. Before it, `siteGate` sends visitors without the pre-launch cookie to `/coming-soon`.
+- The browser only ever calls its own origin. `src/proxy.ts` is the kit's `createZcomMiddleware`: it proxies `/v1/graphql` to `API_GATEWAY_URL`, strips client tenant headers, adds the signed edge headers (`EDGE_SHARED_SECRET`, server only) and marks private pages noindex. Before it, `siteGate` (pre-launch, PRD-055) lets `/` through and redirects every other page without the access cookie to `/?next=<path>`. The home page checks the cookie itself: locked, it renders only the hero with its password card; the right password unlocks in place (card out, header in, `router.refresh()` renders the sections below) while the film keeps playing.
 - The tenant is chosen by the domain (`NEXT_PUBLIC_TENANT_DOMAIN`), never by the client.
 
 ## 2. Rendering and data

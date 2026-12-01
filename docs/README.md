@@ -16,6 +16,7 @@ Every document in this repo. **Keep it current:** any doc you add, rename or ret
 | ID | Title | Status |
 |---|---|---|
 | [PRD-050](prd/PRD-050-email-consent.md) | Email consent (pointer → backend `PRD-050-email-msg91.md`): `/email/confirm`, `/email/preferences`, account email box, unticked boxes, sign-up forms and pop-up, product views | **Implemented** 2026-11-30 (kit 2.2.0; not run against a live backend) |
+| [PRD-055](prd/PRD-055-home-hero-gate.md) | Pre-launch gate in the home hero: `/` is the password page (film, wordmark, card), unlock in place with no reload, `/coming-soon` removed | **Implemented** 2026-12-01 (checked in headless Chrome on the dev server) |
 | [PRD-051](prd/PRD-051-whatsapp.md) | WhatsApp on MSG91 (pointer → backend `PRD-051-whatsapp-msg91.md`): checkout WhatsApp box, account WhatsApp box, sign-up form WhatsApp field, `/delivery/update` | **Implemented** 2026-11-30 (kit 2.2.0; not run against a live backend) |
 
 ## Architecture

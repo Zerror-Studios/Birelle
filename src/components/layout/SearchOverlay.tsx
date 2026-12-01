@@ -61,12 +61,13 @@ const matches = (p: Product, q: string) =>
 const ResultCard = ({ product, onOpen }: { product: Product; onOpen: () => void }) => (
   <li className="animate-panel-in snap-start">
     <Link href={product.href} onClick={onOpen} className="group block">
-      <ImageSkeleton className="aspect-3/4 overflow-hidden bg-neutral-100">
+      {/* Transparent frame, picture edge to edge (the skeleton shows only while it loads) */}
+      <ImageSkeleton className="aspect-3/4 overflow-hidden">
         <img
           src={product.image}
           alt={product.title}
           loading="lazy"
-          className={`size-full object-contain p-4 transition-transform duration-1000 ${ease} group-hover:scale-105`}
+          className={`size-full object-contain transition-transform duration-1000 ${ease} group-hover:scale-105`}
         />
       </ImageSkeleton>
       <p className="mt-3 truncate text-sm">
@@ -230,9 +231,10 @@ const SearchOverlay = ({ isOpen, onClose }: Props) => {
               </label>
             </form>
 
-            {/* Two columns at all times: browse on the left, products on the right */}
+            {/* Two columns at all times: browse on the left, products on the right. minmax(0, …): the columns keep
+                their 1 : 2 split whatever is shown — a long row of results scrolls inside its column, never widens it */}
             <div
-              className={`mt-10 grid gap-10 transition-opacity delay-300 duration-700 md:mt-14 md:grid-cols-[1fr_2fr] md:gap-16 ${
+              className={`mt-10 grid gap-10 transition-opacity delay-300 duration-700 md:mt-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-16 ${
                 isOpen ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -360,7 +362,7 @@ const SearchOverlay = ({ isOpen, onClose }: Props) => {
               </aside>
 
               {/* A picked group jumps above the browse column on mobile, where it would otherwise sit out of sight */}
-              <div className={browsed && !q ? "order-first md:order-none" : ""}>
+              <div className={`min-w-0 ${browsed && !q ? "order-first md:order-none" : ""}`}>
                 <div className="flex h-5 items-center justify-between gap-6">
                   <h2 aria-live="polite" className="text-sm text-muted">
                     {q

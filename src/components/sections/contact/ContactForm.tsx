@@ -137,12 +137,13 @@ const ContactForm = () => {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="contact-form relative" aria-labelledby="contact-form-title">
+    <form noValidate onSubmit={submit} className="contact-form relative lg:flex lg:min-h-0 lg:flex-col" aria-labelledby="contact-form-title">
       <h2 id="contact-form-title" className="secondary-font text-xs uppercase tracking-wide text-ink">
         Send us a message
       </h2>
 
-      <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+      {/* Laptops and up: the form fills its column; the message row (last) takes whatever height is left, down to ~2 lines */}
+      <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:grid-rows-[repeat(4,auto)_minmax(0,1fr)] lg:gap-y-4 lg:[@media(height<42rem)]:gap-y-2">
         <SelectField
           label="Topic"
           name="topic"
@@ -195,9 +196,9 @@ const ContactForm = () => {
         )}
         <TextArea
           label="Message"
-          rows={5}
+          rows={4}
           maxLength={MESSAGE_MAX}
-          className="sm:col-span-2"
+          className="sm:col-span-2 lg:flex lg:flex-col lg:[&>div:first-child]:flex lg:[&>div:first-child]:flex-1 lg:[&>div:first-child]:min-h-0 lg:[&>div:first-child]:flex-col lg:[&_textarea]:min-h-16 lg:[&_textarea]:flex-1"
           value={values.message}
           onChange={set("message")}
           error={errors.message}
@@ -212,7 +213,7 @@ const ContactForm = () => {
         </label>
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8 lg:mt-6">
         <Button type="submit" disabled={pending} className="w-full shrink-0 sm:w-auto sm:px-12">
           {pending ? "Sending…" : "Send message"}
         </Button>

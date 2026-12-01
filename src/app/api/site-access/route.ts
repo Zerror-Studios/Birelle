@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ACCESS_COOKIE, ACCESS_MAX_AGE, accessToken, passwordMatches } from "@/lib/site-access";
 
-// Checks the /coming-soon password and, when it matches, sets the cookie the proxy looks for (good for an hour).
+// Checks the pre-launch password (asked by the home hero, PRD-055) and, when it matches, sets the cookie the proxy looks for (good for an hour).
 // maxAge goes back to the page so it can unlock its own tab for the same hour (lib/tab-access).
 export const POST = async (request: Request) => {
   const body = (await request.json().catch(() => ({}))) as { password?: unknown };

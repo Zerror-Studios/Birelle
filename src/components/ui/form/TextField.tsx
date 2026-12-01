@@ -60,7 +60,8 @@ const TextField = ({
           {label}
           {optional && <span className="text-muted/80"> (optional)</span>}
         </label>
-        {suffix && <div className="absolute bottom-0 right-0 top-4 flex items-center">{suffix}</div>}
+        {/* Above the input (z-1), so nothing the browser draws in the field (Safari's AutoFill) covers the control */}
+        {suffix && <div className="absolute bottom-0 right-0 top-4 z-1 flex items-center">{suffix}</div>}
       </div>
       {error && (
         <p id={errorId} role="alert" className="mt-1.5 text-xs text-danger">

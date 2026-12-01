@@ -126,7 +126,7 @@ const ProductMain = ({ product }: { product: Product }) => {
   return (
     <section ref={sectionRef} id="pdp-main" className="pdp-main bg-white md:grid md:grid-cols-2">
       {/* Gallery — scrolls past while the info column stays put */}
-      <div className="pdp-gallery flex flex-col gap-1 bg-[#F7F7F7]">
+      <div className="pdp-gallery flex flex-col gap-1">
         {[product.image, product.featured].map((src, i) => (
           <ImageSkeleton key={src} className="pdp-gallery__item relative flex aspect-3/4 items-center justify-center overflow-hidden md:aspect-auto md:h-screen">
             <img

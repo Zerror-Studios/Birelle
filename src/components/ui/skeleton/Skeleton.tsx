@@ -1,4 +1,4 @@
-// Skeleton building blocks — warm off-white blocks with a slow sweep (see .skeleton in globals.css)
+// Skeleton building blocks — gray blocks with a diagonal shine, top-left to bottom-right (see .skeleton in globals.css)
 
 type SkeletonProps = { className?: string };
 

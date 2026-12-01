@@ -33,7 +33,7 @@ const Card = ({ product, isWished, onToggle }: CardProps) => (
           src={product.image}
           alt={product.title}
           draggable={false}
-          className="w-[80%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108"
+          className="size-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108"
           loading="lazy"
         />
       </Link>
@@ -282,11 +282,21 @@ const HomeCuratedCarousel = ({ products }: { products: Product[] }) => {
           <img src={activeProduct.featured} alt={activeProduct.title} draggable={false} className="cover absolute inset-0" />
           <CuratedWaveCanvas srcs={FEATURED} position={positionRef} onWake={onWaveWake} />
 
-          <Link href={activeProduct.href} draggable={false} className="absolute inset-0" aria-label={activeProduct.title}>
-            <span className="absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-4 p-4 text-sm uppercase tracking-wide text-white">
-              <span className="truncate">{activeProduct.title}</span>
-              <span className="shrink-0 tabular-nums">{formatPrice(activeProduct.price)}</span>
+          <Link href={activeProduct.href} draggable={false} className="absolute inset-0" aria-label={activeProduct.title} />
+
+          {/* Name (underlined) over price, always shown under the centre image — the same look as the cards'
+              hover details, in ink, so it reads whatever the photo (white over the white packshots didn't) */}
+          <Link
+            href={activeProduct.href}
+            tabIndex={-1}
+            draggable={false}
+            className="absolute inset-x-0 top-full mt-4 flex flex-col items-center text-center text-ink"
+          >
+            <span className="block w-fit max-w-full">
+              <span className="block truncate pb-1 text-sm uppercase">{activeProduct.title}</span>
+              <span aria-hidden="true" className="block h-px w-full bg-ink" />
             </span>
+            <span className="mt-1 text-sm tabular-nums">{formatPrice(activeProduct.price)}</span>
           </Link>
 
           <button

@@ -270,7 +270,7 @@ const PlpGrid = () => {
                       src={product.image}
                       alt={product.title}
                       loading="lazy"
-                      className={`w-[80%] transition-transform duration-1000 ${ease} group-hover:scale-105`}
+                      className={`size-full object-contain transition-transform duration-1000 ${ease} group-hover:scale-105`}
                     />
                   </ImageSkeleton>
                   <div className="mt-4 text-center">

@@ -36,20 +36,21 @@ This repo is one part of the ZCommerce platform. The full map is in the workspac
 
 **Stack:** Next.js 16.1 (App Router, Turbopack, `reactCompiler`), React 19.2, **TypeScript 6**, Tailwind 4, GSAP 3.13 + `@gsap/react`, lenis, Swiper 14, three 0.182 + R3F 9, `libphonenumber-js`, `@remixicon/react`. **`@zcom/storefront-kit` v2.2.0** (GitHub tag; its build-on-install is approved in `package.json` `allowScripts`, keyed on the tag's full commit hash), Apollo Client 4.3, graphql 16, rxjs 7. Node ≥ 24.
 
-**Not live yet:** a pre-launch password gate (`src/lib/site-access.ts`, `src/proxy.ts`, `/coming-soon`) sends every visitor to `/coming-soon` until they enter the password; it lasts an hour per tab.
+**Not live yet:** a pre-launch password gate (PRD-055). The **home hero is the password page**: without the access cookie, `/` renders only the hero (film, wordmark, password card; no header, footer, loader or sections below), and every other page redirects to `/?next=<path>` (`src/proxy.ts`). The right password fades the card out, brings the header in and renders the rest of the home page under the still-playing film, with no reload (`HomeHero` + `HomeHeroGate`, `router.refresh()`). Access lasts an hour per tab (`lib/tab-access`: a new tab shows the locked hero again). Locked state is `data-site-locked` on `<html>` / `.home-hero[data-locked]`, read by CSS in `globals.css` and by `useSiteLocked`. The home page reads the cookie, so it is dynamic until launch. `/coming-soon` is gone (it redirects to `/`).
 
 ## 2. Directory map
 
 ```
 src/app/                  routes only (thin pages composing sections); token pages each strip their token on mount
-src/components/layout/    Header, Footer, drawers (cart, account/sign-in, menu), SearchOverlay, Loader, ConsentBanner, SiteLayout
+src/components/layout/    Header, Footer, drawers (cart, account/sign-in, menu), SearchOverlay, Loader (off for now: `LOADER_ENABLED` in LoaderProvider), ConsentBanner, SiteLayout
 src/components/providers/ AuthProvider, CartProvider, WishlistProvider, CatalogProvider (design APIs, kit inside), Toast, Lenis, Loader
 src/components/sections/  one folder per page (home, allproducts, product, lookbook, account, checkout, contact, legal, notice…)
 src/components/signup/    the store's sign-up forms: SignupFormBody, SignupPopup, FooterSignup (kit 2.1.0/2.2.0)
 src/lib/zcom/             adapters.ts (Zcom → design shapes), catalog.ts (server reads, cached per request)
 src/lib/consent.ts        consent wording, notice versions, state → copy
 src/zcom.config.ts        the kit's store config
-src/proxy.ts              createZcomMiddleware + the pre-launch gate
+src/proxy.ts              createZcomMiddleware + the pre-launch gate (PRD-055: the home hero asks)
+src/hooks/useSiteLocked.ts whether the gate is showing (lib/tab-access holds the store)
 amplify.yml               AWS Amplify build (scripts/install-kit.sh fetches the private kit with GITHUB_TOKEN)
 docs/                     PRDs, architecture, ADRs, reviews, audits, changelog (index: docs/README.md)
 ```
@@ -74,7 +75,7 @@ The store uses **no GraphQL documents of its own**: everything goes through the 
 ## 4. Conventions
 
 - Product and lookbook pages: `generateStaticParams() { return [] }` + `revalidate = 60` (prerendering every product hits the gateway's per-IP limit). Existence is checked in the segment `layout.tsx` (a page's own `loading.tsx` would otherwise turn `notFound()` into a soft 404). The home skeleton `loading.tsx` lives in the `(home)` route group, never at the app root: a root `loading.tsx` wraps every route and made unknown products answer 200 (K-27, fixed 2026-11-30).
-- **URLs are Shopify's exact paths (owner, 2026-12-01; backend PRD-054, Draft, and storefront contract §1):** the page folders live at those paths, nothing redirects a Shopify path to an older page. Products `/products/<slug>` (a `?variant=<id>` link from feeds and emails preselects that size and colour, `linkedVariantId` in `lib/zcom/adapters.ts`); all products `/collections/all` (`app/collections/all`); `/about`, `/contact`, `/faq`; `/policies/privacy-policy`, `/policies/refund-policy`, `/policies/shipping-policy`, `/policies/terms-of-service` (the legal docs' `slug` in `data/legal.ts` drives canonicals and breadcrumbs); `/account/*` with `/account/login` (the invite email's link: opens the sign-in drawer over the home page, `?email=` filled in; outside the `AccountShell` frame); `/cart` (no page: a temporary redirect to `/?cart=open`, and `CartProvider` opens the cart drawer; the bag has no page of its own). Redirects in `next.config.mts`: `/collections` and any `/collections/<slug>` except `all` → `/collections/all` (no category pages), `/collections/<c>/products/<p>` → `/products/<p>`, plus `/wishlist` and `/cookie-policy`. No blog (`/blogs` is a 404). Birelle was pre-launch, so its own old paths (`/shop…`, `/about`, `/terms`, `/shipping-returns`…) got no redirects. Lookbook, checkout, token pages, `/coming-soon` and `/api/*` keep their paths.
+- **URLs are Shopify's exact paths (owner, 2026-12-01; backend PRD-054, Draft, and storefront contract §1):** the page folders live at those paths, nothing redirects a Shopify path to an older page. Products `/products/<slug>` (a `?variant=<id>` link from feeds and emails preselects that size and colour, `linkedVariantId` in `lib/zcom/adapters.ts`); all products `/collections/all` (`app/collections/all`); `/about`, `/contact`, `/faq`; `/policies/privacy-policy`, `/policies/refund-policy`, `/policies/shipping-policy`, `/policies/terms-of-service` (the legal docs' `slug` in `data/legal.ts` drives canonicals and breadcrumbs); `/account/*` with `/account/login` (the invite email's link: opens the sign-in drawer over the home page, `?email=` filled in; outside the `AccountShell` frame); `/cart` (no page: a temporary redirect to `/?cart=open`, and `CartProvider` opens the cart drawer; the bag has no page of its own). Redirects in `next.config.mts`: `/collections` and any `/collections/<slug>` except `all` → `/collections/all` (no category pages), `/collections/<c>/products/<p>` → `/products/<p>`, plus `/wishlist` and `/cookie-policy`. No blog (`/blogs` is a 404). Birelle was pre-launch, so its own old paths (`/shop…`, `/about`, `/terms`, `/shipping-returns`…) got no redirects. Lookbook, checkout, token pages and `/api/*` keep their paths; `/coming-soon` was removed by PRD-055 (it redirects to `/`, where the home hero asks for the password).
 - Adapters own every Zcom shape: sizes/colours from options `Size` / `Colour`; one-size products get `ONE_SIZE`; a product keeps a `zcom` ref (product id, variants) so cart lines map back. Cart line keys are `<productId>__<variantId>`.
 - Images from Zcom come from `media.zerrorstudios.com` (`next.config.mts` `remotePatterns`); WebGL/canvas images must be same-origin (`/_next/image?url=…`).
 - New pages reuse `NoticePage` for full-screen messages and the design's skeletons for `loading.tsx`.
@@ -102,5 +103,6 @@ Open items are tracked with their status in `docs/audits/2026-11-30-kit-conforma
 - No live stock re-check on the product page or cart (`useStockSignal`); stock is as fresh as the 60 s page cache, and the server refuses an out-of-stock line.
 - No store chat (`useStoreChat`): the design has no chat; optional.
 - Account deletion goes through the contact page (no API).
-- The pre-launch password is in source (`lib/site-access.ts`); remove the gate at launch.
+- The pre-launch password is in source (`lib/site-access.ts`); remove the gate at launch: `siteGate` in `proxy.ts`, the cookie check in `app/(home)/page.tsx`, `HomeHeroGate` and the `locked` parts of `HomeHero`, the tab script in `app/layout.tsx`, the tab check in `SiteLayout`, the Loader and sign-up pop-up checks, the gate CSS at the end of `globals.css`, `lib/site-access`, `lib/tab-access`, `hooks/useSiteLocked`, `/api/site-access` (PRD-055).
+- The root layout sends the whole catalogue (products, categories, lookbooks) to the browser on every page, the locked home included; fix it separately if the catalogue must stay private before launch (PRD-055 Q5).
 - No tests; not run against a live backend or in a browser end to end.

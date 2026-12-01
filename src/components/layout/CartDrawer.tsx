@@ -33,7 +33,7 @@ const Suggestion = ({ product, picking, onPlus, onOpen }: SuggestionProps) => (
     <Link
       href={product.href}
       onClick={onOpen}
-      className={`group block aspect-4/5 overflow-hidden bg-neutral-100 outline -outline-offset-1 transition-[outline-color] duration-300 ${
+      className={`group block aspect-4/5 overflow-hidden outline -outline-offset-1 transition-[outline-color] duration-300 ${
         picking ? "outline-ink" : "outline-transparent"
       }`}
     >
@@ -42,7 +42,7 @@ const Suggestion = ({ product, picking, onPlus, onOpen }: SuggestionProps) => (
           src={product.image}
           alt={product.title}
           loading="lazy"
-          className={`size-full object-contain p-2 transition-transform duration-700 ${ease} group-hover:scale-105`}
+          className={`size-full object-contain transition-transform duration-700 ${ease} group-hover:scale-105`}
         />
       </ImageSkeleton>
     </Link>
@@ -176,8 +176,8 @@ const CartDrawer = () => {
     };
   }, [isOpen, close]);
 
-  const inCart = new Set(lines.map((l) => l.id));
-  const suggestions = products.filter((p) => !inCart.has(p.id)).slice(0, 4);
+  // "You may also like" fills an empty bag only; once something is in it, the items have the drawer to themselves
+  const suggestions = lines.length === 0 ? products.slice(0, 4) : [];
   const remaining = FREE_DELIVERY_FROM == null ? 0 : Math.max(0, FREE_DELIVERY_FROM - subtotal);
   const progress = FREE_DELIVERY_FROM == null ? 0 : Math.min(1, subtotal / FREE_DELIVERY_FROM);
 
@@ -206,12 +206,23 @@ const CartDrawer = () => {
         <div data-lenis-prevent className="flex flex-1 flex-col overflow-y-auto *:shrink-0 overscroll-contain px-6 pb-10 pt-6 md:px-8">
           {/* Head */}
           <div className="flex items-start justify-between">
-            <div>
-              <h2 className="secondary-font text-2xl font-semibold text-ink">Your Cart</h2>
-              <p className="mt-2 text-sm text-ink">
-                {count} {count === 1 ? "item" : "items"}
-              </p>
-            </div>
+            {/* Item count in a small circle at the heading's top-right corner (like the header's bag badge) */}
+            <h2 className="secondary-font flex items-start gap-1 text-2xl font-semibold text-ink">
+              Your Cart
+              {count > 0 && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="center size-5 animate-panel-in rounded-full bg-ink text-[0.625rem] font-medium leading-none text-white"
+                  >
+                    {count}
+                  </span>
+                  <span className="sr-only">
+                    , {count} {count === 1 ? "item" : "items"}
+                  </span>
+                </>
+              )}
+            </h2>
             <button
               ref={closeRef}
               type="button"
@@ -255,7 +266,7 @@ const CartDrawer = () => {
                   <Link
                     href={line.product.href}
                     onClick={close}
-                    className="block aspect-3/4 w-24 shrink-0 overflow-hidden bg-neutral-100"
+                    className="block aspect-3/4 w-24 shrink-0 overflow-hidden"
                   >
                     <ImageSkeleton className="size-full">
                       <img src={line.product.image} alt={line.product.title} className="cover" />
@@ -307,9 +318,9 @@ const CartDrawer = () => {
             </ul>
           )}
 
-          {/* Suggestions — pinned to the bottom of an empty cart, otherwise they follow the items */}
+          {/* Suggestions — empty cart only, pinned to the bottom */}
           {suggestions.length > 0 && (
-            <div className={`border-t border-line pt-6 ${lines.length === 0 ? "mt-auto" : "mt-2"}`}>
+            <div className="mt-auto border-t border-line pt-6">
               <Suggestions products={suggestions} onAdd={(id, size, colour) => add(id, size, colour)} onOpen={close} />
             </div>
           )}
