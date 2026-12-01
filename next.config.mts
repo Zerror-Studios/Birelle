@@ -12,6 +12,11 @@ const securityHeaders = buildSecurityHeaders({
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // The kit's HTML sanitiser (isomorphic-dompurify) keeps jsdom and tough-cookie in its own node_modules.
+  // Left to the bundler, jsdom alone is copied to .next/node_modules/jsdom-<hash> and can no longer find
+  // tough-cookie, so every server-rendered page that sanitises HTML answers 500 on Amplify (2026-12-01, the
+  // home page once it read the site-access cookie). Loaded from node_modules, the package keeps its own.
+  serverExternalPackages: ["isomorphic-dompurify"],
   // Product and lookbook images uploaded in Zcom are served from the Zcom media CDN
   images: {
     remotePatterns: [{ protocol: "https", hostname: "media.zerrorstudios.com" }],
