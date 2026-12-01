@@ -91,9 +91,9 @@ The store uses **no GraphQL documents of its own**: everything goes through the 
 | Build | `npm run build` (prerenders the layout's catalogue read, so it needs the gateway env; without it the build stops at prerender) |
 | Tests | none yet |
 
-**Hosting: AWS Amplify** (`amplify.yml`; `vercel.json` was removed 2026-11-30). The Amplify app must have `GITHUB_TOKEN` (shared kit read token), the kit's server variables (`API_GATEWAY_URL`, `EDGE_SHARED_SECRET`, `ZCOM_STORE_SLUG`, optional `ZCOM_TRUSTED_IP_HEADER` / `ZCOM_TRUST_FORWARDED_FOR`), `NEXT_PUBLIC_TENANT_DOMAIN`, `NEXT_PUBLIC_SITE_URL` (its fallback in `config/site.ts` is still `birelle.vercel.app`), optional `NEXT_PUBLIC_GTM_ID`, `SITE_NOINDEX=true` on test branches. The Amplify app itself is not set up yet (owner).
+**Hosting: AWS Amplify** (`amplify.yml`; `vercel.json` was removed 2026-11-30). The Amplify app must have `GITHUB_TOKEN` (shared kit read token), the kit's server variables (`API_GATEWAY_URL`, `EDGE_SHARED_SECRET`, `ZCOM_STORE_SLUG`, optional `ZCOM_TRUSTED_IP_HEADER` / `ZCOM_TRUST_FORWARDED_FOR`), `NEXT_PUBLIC_TENANT_DOMAIN`, `NEXT_PUBLIC_SITE_URL` (its fallback in `config/site.ts` is still `birelle.vercel.app`), optional `NEXT_PUBLIC_GTM_ID`, `SITE_NOINDEX=true` on test branches. The Amplify app is "Birelle (PROD)" (`daghp7rd7jh09`, ap-south-1), deploying `main`; its server logs are in CloudWatch `/aws/amplify/daghp7rd7jh09`.
 
-**Branches:** `main` (production), `uat`, `dev`, kept in sync (fast-forward `dev` → `uat` → `main` on the owner's go). Work happens on `dev`.
+**Branches (owner rule, 2026-12-01):** `dev` → `uat` → `main` (production). Every change is committed and pushed to `dev` first, then merged `dev` → `uat`, then `uat` → `main`, each step on the owner's go. Never commit or push straight to `uat` or `main`; pull first, since others push too.
 
 ## 6. Known issues and gaps (2026-11-30)
 
