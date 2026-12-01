@@ -6,8 +6,8 @@ const Field = ({ className = "" }: { className?: string }) => <Skeleton classNam
 const CheckoutSkeleton = () => (
   <section className="flex min-h-screen flex-col bg-white md:grid md:grid-cols-2">
     <LoadingLabel>Loading checkout</LoadingLabel>
-    <div className="px-gutter pb-12 pt-10 md:pb-16 md:pt-[calc(var(--spacing-header)+3.5rem)]">
-      <div className="mx-auto w-full max-w-[28rem]">
+    <div className="px-gutter pb-12 pt-10 md:pb-16 md:pr-14 md:pt-[calc(var(--spacing-header)+3.5rem)] lg:pr-20">
+      <div className="mx-auto w-full max-w-[28rem] md:mr-0">
         <span className="grid grid-cols-3 gap-2 border border-line p-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-10" />
@@ -34,7 +34,7 @@ const CheckoutSkeleton = () => (
       </div>
     </div>
 
-    <div className="order-first border-b border-line px-gutter pb-8 pt-header md:order-none md:border-b-0 md:px-14 md:pt-32 lg:px-20">
+    <div className="order-first border-b border-line px-gutter pb-8 pt-header md:order-none md:border-b-0 md:px-14 md:pt-[calc(var(--spacing-header)+3.5rem)] lg:px-20">
       <div className="w-full max-w-[25rem] max-md:mx-auto">
         {[0, 1].map((i) => (
           <span key={i} className="mb-5 flex items-start gap-4">

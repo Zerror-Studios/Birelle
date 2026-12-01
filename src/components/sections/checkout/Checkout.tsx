@@ -344,8 +344,9 @@ const Checkout = () => {
   return (
     <section className="checkout flex min-h-screen flex-col bg-white md:grid md:grid-cols-2">
       {/* Left — form */}
-      <div className="checkout-main px-gutter pb-12 pt-10 md:pb-16 md:pt-[calc(var(--spacing-header)+3.5rem)]">
-        <div className="mx-auto w-full max-w-[28rem]">
+      {/* Tablet and up: the form sits against the centre line, the same distance from it as the summary */}
+      <div className="checkout-main px-gutter pb-12 pt-10 md:pb-16 md:pr-14 md:pt-[calc(var(--spacing-header)+3.5rem)] lg:pr-20">
+        <div className="mx-auto w-full max-w-[28rem] md:mr-0">
           <h1 className="sr-only">Checkout</h1>
 
           <form ref={formRef} onSubmit={submit} noValidate>

@@ -68,8 +68,8 @@ const CheckoutSummary = ({ lines, subtotal, shipping = null, total = null, expan
         }`}
       >
         <div className="overflow-hidden md:h-full md:overflow-visible">
-          {/* Sticky so the order stays in view while the form scrolls */}
-          <div className="px-gutter pb-8 pt-2 md:sticky md:top-0 md:px-14 md:pb-16 md:pt-32 lg:px-20">
+          {/* Sticky so the order stays in view while the form scrolls; starts level with the form's first heading */}
+          <div className="px-gutter pb-8 pt-2 md:sticky md:top-0 md:px-14 md:pb-16 md:pt-[calc(var(--spacing-header)+3.5rem)] lg:px-20">
             <div className="w-full max-w-[25rem] max-md:mx-auto">
               <ul className="flex flex-col gap-5">
                 {lines.map((line) => (
